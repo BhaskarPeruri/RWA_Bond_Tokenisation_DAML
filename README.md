@@ -87,8 +87,7 @@ Known gaps, left out to keep the example small:
 
 - No supply cap and no forced transfer or clawback by the registrar.
 - A registrar cannot cancel a pending offer after freezing its sender.
-- Cash does not move here. `LifecyclePayment` records the obligation; the
-  [dvp-settlement](../dvp-settlement) project shows how to settle against cash atomically.
+- Cash does not move here. 
 
 ## Build and test
 
