@@ -1,0 +1,148 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module DA.Internal.Template.Functions (
+        module DA.Internal.Template.Functions,
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasArchive(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasCreate(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasEnsure(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasExercise(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasFetch(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasFromAnyChoice(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasFromAnyTemplate(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasKey(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasMaintainer(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasObserver(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasSignatory(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasSoftExercise(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasSoftFetch(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasToAnyChoice(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasToAnyTemplate(..),
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.IsParties(..)
+    ) where
+import qualified CurrentSdk.DA.Internal.Any
+import DA.Internal.Fail ()
+import qualified CurrentSdk.DA.Internal.LF
+import qualified CurrentSdk.DA.Internal.Prelude
+import DA.Internal.Prelude ()
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+    ()
+import qualified CurrentSdk.Data.String
+import qualified CurrentSdk.GHC.Err
+type TemplateKey t k =
+    ((T__DataDependencies__8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08__DA_Internal_Template_Functions__1 t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasKey t k),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasMaintainer t k))
+type Choice t c r =
+    ((T__DataDependencies__8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08__DA_Internal_Template_Functions__2 t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasExercise t c r),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasToAnyChoice t c r),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasFromAnyChoice t c r))
+type Template t =
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasToAnyTemplate t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasFromAnyTemplate t))
+stakeholder ::
+  (forall t.
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasSignatory t) =>
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasObserver t) =>
+     (t -> ([] CurrentSdk.DA.Internal.LF.Party)))))
+stakeholder _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+createAndExercise ::
+  (forall t.
+   (forall c.
+    (forall r.
+     ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasCreate t) =>
+      ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasExercise t c r) =>
+       (t -> (c -> (CurrentSdk.DA.Internal.LF.Update r))))))))
+createAndExercise _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+toAnyTemplate ::
+  (forall t.
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasToAnyTemplate t) =>
+    (t -> CurrentSdk.DA.Internal.Any.AnyTemplate)))
+toAnyTemplate _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+templateTypeRep ::
+  (forall t.
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t) =>
+    CurrentSdk.DA.Internal.Any.TemplateTypeRep))
+templateTypeRep
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+toAnyChoice ::
+  (forall t.
+   (forall c.
+    (forall r.
+     ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t) =>
+      ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasToAnyChoice t c r) =>
+       (c -> CurrentSdk.DA.Internal.Any.AnyChoice))))))
+toAnyChoice _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+softFetch ::
+  (forall t.
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasSoftFetch t) =>
+    ((CurrentSdk.DA.Internal.LF.ContractId t)
+     -> (CurrentSdk.DA.Internal.LF.Update t))))
+softFetch _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+softExercise ::
+  (forall t.
+   (forall c.
+    (forall r.
+     ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasSoftExercise t c r) =>
+      ((CurrentSdk.DA.Internal.LF.ContractId t)
+       -> (c -> (CurrentSdk.DA.Internal.LF.Update r)))))))
+softExercise _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+maintainer ::
+  (forall t.
+   (forall k.
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasMaintainer t k) =>
+     (k -> ([] CurrentSdk.DA.Internal.LF.Party)))))
+maintainer _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+fromAnyTemplate ::
+  (forall t.
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasFromAnyTemplate t) =>
+    (CurrentSdk.DA.Internal.Any.AnyTemplate
+     -> (CurrentSdk.DA.Internal.Prelude.Optional t))))
+fromAnyTemplate _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+fromAnyChoice ::
+  (forall t.
+   (forall c.
+    (forall r.
+     ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t) =>
+      ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasFromAnyChoice t c r) =>
+       (CurrentSdk.DA.Internal.Any.AnyChoice
+        -> (CurrentSdk.DA.Internal.Prelude.Optional c)))))))
+fromAnyChoice _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+type T__DataDependencies__8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08__DA_Internal_Template_Functions__2 t =
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasToAnyTemplate t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasFromAnyTemplate t))
+type T__DataDependencies__8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08__DA_Internal_Template_Functions__1 t =
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasToAnyTemplate t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasFromAnyTemplate t))

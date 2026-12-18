@@ -1,0 +1,134 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.Crypto.Text (
+        type Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair.Secp256k1KeyPair(Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair.Secp256k1KeyPair,
+                                                                                                                                                                      privateKey,
+                                                                                                                                                                      publicKey),
+        Daml.Script.Internal.Questions.Crypto.Text.secp256k1generatekeypair,
+        Daml.Script.Internal.Questions.Crypto.Text.secp256k1sign,
+        Daml.Script.Internal.Questions.Crypto.Text.secp256k1signWithEcdsaOnly,
+        type Daml.Script.Internal.Questions.Crypto.Text.PrivateKeyHex(),
+        type Daml.Script.Internal.Questions.Crypto.Text.Secp256k1WithEcdsaSign(Daml.Script.Internal.Questions.Crypto.Text.Secp256k1WithEcdsaSign,
+                                                                               message, privateKey),
+        type Daml.Script.Internal.Questions.Crypto.Text.Secp256k1Sign(Daml.Script.Internal.Questions.Crypto.Text.Secp256k1Sign,
+                                                                      message, privateKey),
+        type Daml.Script.Internal.Questions.Crypto.Text.Secp256k1GenerateKeyPair(Daml.Script.Internal.Questions.Crypto.Text.Secp256k1GenerateKeyPair)
+    ) where
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Fail
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude
+    ()
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Serializable.Instances
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+    ()
+import Daml.Script.Internal.Free ()
+import qualified Daml.Script.Internal.LowLevel
+import Daml.Script.Internal.LowLevel ()
+import qualified Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script
+import qualified Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair
+import qualified CurrentSdk.Data.String
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes
+import qualified CurrentSdk.GHC.Err
+import qualified CurrentSdk.GHC.Stack.Types
+import qualified CurrentSdk.GHC.Types
+type PrivateKeyHex = CurrentSdk.GHC.Types.Text
+data Secp256k1GenerateKeyPair = Secp256k1GenerateKeyPair {}
+data Secp256k1Sign
+  = Secp256k1Sign {privateKey :: CurrentSdk.GHC.Types.Text,
+                   message :: CurrentSdk.GHC.Types.Text}
+data Secp256k1WithEcdsaSign
+  = Secp256k1WithEcdsaSign {privateKey :: CurrentSdk.GHC.Types.Text,
+                            message :: CurrentSdk.GHC.Types.Text}
+secp256k1generatekeypair ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair.Secp256k1KeyPair))
+secp256k1generatekeypair
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+secp256k1sign ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (CurrentSdk.GHC.Types.Text
+    -> (CurrentSdk.GHC.Types.Text
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script CurrentSdk.GHC.Types.Text))))
+secp256k1sign _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+secp256k1signWithEcdsaOnly ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (CurrentSdk.GHC.Types.Text
+    -> (CurrentSdk.GHC.Types.Text
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script CurrentSdk.GHC.Types.Text))))
+secp256k1signWithEcdsaOnly _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "publicKey" Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair.Secp256k1KeyPair CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "privateKey" Daml.Script.Internal.Questions.Crypto.Text.Secp256k1WithEcdsaSign CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "privateKey" Daml.Script.Internal.Questions.Crypto.Text.Secp256k1Sign CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "privateKey" Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair.Secp256k1KeyPair CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "message" Daml.Script.Internal.Questions.Crypto.Text.Secp256k1WithEcdsaSign CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "message" Daml.Script.Internal.Questions.Crypto.Text.Secp256k1Sign CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.Crypto.Text.Secp256k1WithEcdsaSign CurrentSdk.GHC.Types.Text) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.Crypto.Text.Secp256k1Sign CurrentSdk.GHC.Types.Text) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.Crypto.Text.Secp256k1GenerateKeyPair Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair.Secp256k1KeyPair) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "publicKey" Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair.Secp256k1KeyPair CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "privateKey" Daml.Script.Internal.Questions.Crypto.Text.Secp256k1WithEcdsaSign CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "privateKey" Daml.Script.Internal.Questions.Crypto.Text.Secp256k1Sign CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "privateKey" Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair.Secp256k1KeyPair CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "message" Daml.Script.Internal.Questions.Crypto.Text.Secp256k1WithEcdsaSign CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "message" Daml.Script.Internal.Questions.Crypto.Text.Secp256k1Sign CurrentSdk.GHC.Types.Text)

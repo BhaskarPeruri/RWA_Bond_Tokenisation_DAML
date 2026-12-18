@@ -1,0 +1,117 @@
+-- | Shared setup and helpers for the bond tests.
+module Test.BondSetup where
+
+import DA.Date (Month(..), date)
+import DA.Time (time)
+import Daml.Script
+
+import Bond.Holding
+import Bond.Instrument
+import Bond.Issuance
+import Bond.Types
+
+data BondEnv = BondEnv
+  with
+    registrar : Party
+    issuer : Party
+    alice : Party
+    bob : Party
+    eve : Party
+      -- ^ Has no investor account.
+    instrumentId : InstrumentId
+    instrumentCid : ContractId BondInstrument
+    aliceAccountCid : ContractId InvestorAccount
+    bobAccountCid : ContractId InvestorAccount
+    aliceHoldingCid : ContractId BondHolding
+      -- ^ 1250.0 units minted to Alice at setup.
+
+-- | A fictional 4.25% bond paying semi-annual coupons of 21.25 per 1000 face value.
+bondTerms : BondTerms
+bondTerms = BondTerms with
+  isin = "XS0000000001"
+  currency = "USD"
+  faceValuePerUnit = 1000.0
+  couponPerUnit = 21.25
+  couponDates = [date 2027 Jun 30, date 2027 Dec 31]
+  maturityDate = date 2027 Dec 31
+
+setupTime : Time
+setupTime = time (date 2027 Jan 4) 9 0 0
+
+offerDeadline : Time
+offerDeadline = time (date 2027 Jan 11) 0 0 0
+
+setup : Script BondEnv
+setup = do
+  setTime setupTime
+  registrar <- allocatePartyByHint (PartyIdHint "registrar")
+  issuer <- allocatePartyByHint (PartyIdHint "issuer")
+  alice <- allocatePartyByHint (PartyIdHint "alice")
+  bob <- allocatePartyByHint (PartyIdHint "bob")
+  eve <- allocatePartyByHint (PartyIdHint "eve")
+  let instrumentId = InstrumentId with admin = registrar; id = "ACME-4.25-2027"
+
+  proposalCid <- submit (actAs issuer) $ createCmd BondInstrumentProposal with
+    issuer
+    instrumentId
+    terms = bondTerms
+  accepted <- submit (actAs registrar) $ exerciseCmd proposalCid BondInstrumentProposal_Accept
+  let instrumentCid = accepted.instrumentCid
+
+  aliceAccountCid <- onboardInvestor registrar alice "KYC-ALICE-001"
+  bobAccountCid <- onboardInvestor registrar bob "KYC-BOB-002"
+  aliceHoldingCid <- mintTo registrar issuer instrumentId instrumentCid alice aliceAccountCid 1250.0
+  pure BondEnv with ..
+
+onboardInvestor : Party -> Party -> Text -> Script (ContractId InvestorAccount)
+onboardInvestor registrar investor kycReference = do
+  requestCid <- submit (actAs investor) $ createCmd InvestorAccountRequest with
+    registrar
+    investor
+  approved <- submit (actAs registrar) $ exerciseCmd requestCid InvestorAccountRequest_Approve with
+    kycReference
+  pure approved.accountCid
+
+mintTo
+  : Party -> Party -> InstrumentId -> ContractId BondInstrument
+  -> Party -> ContractId InvestorAccount -> Decimal
+  -> Script (ContractId BondHolding)
+mintTo registrar issuer instrumentId instrumentCid beneficiary beneficiaryAccountCid amount = do
+  requestCid <- submit (actAs issuer) $ createCmd MintRequest with
+    issuer
+    instrumentId
+    beneficiary
+    amount
+    reference = "ALLOTMENT-" <> show amount
+  approved <- submit (actAs registrar) $ exerciseCmd requestCid MintRequest_Approve with
+    instrumentCid
+    beneficiaryAccountCid
+  pure approved.holdingCid
+
+-- | The registrar shares a contract with a non-stakeholder, as a registry's
+-- choice-context endpoint would.
+disclosureOf : Template t => Party -> ContractId t -> Script Disclosure
+disclosureOf party cid = do
+  optDisclosure <- queryDisclosure party cid
+  case optDisclosure of
+    None -> fail ("No disclosure available for " <> show cid)
+    Some disclosure -> pure disclosure
+
+-- | Sum of the units that `owner` holds.
+balanceOf : Party -> Script Decimal
+balanceOf owner = do
+  holdings <- query @BondHolding owner
+  let owned = filter (\(_, holding) -> holding.owner == owner) holdings
+  pure (sum (map (\(_, holding) -> holding.amount) owned))
+
+transferCommand
+  : ContractId BondHolding -> Party -> Decimal
+  -> ContractId BondInstrument -> ContractId InvestorAccount
+  -> Commands BondHolding_TransferResult
+transferCommand holdingCid receiver transferAmount instrumentCid senderAccountCid =
+  exerciseCmd holdingCid BondHolding_Transfer with
+    receiver
+    transferAmount
+    executeBefore = offerDeadline
+    instrumentCid
+    senderAccountCid

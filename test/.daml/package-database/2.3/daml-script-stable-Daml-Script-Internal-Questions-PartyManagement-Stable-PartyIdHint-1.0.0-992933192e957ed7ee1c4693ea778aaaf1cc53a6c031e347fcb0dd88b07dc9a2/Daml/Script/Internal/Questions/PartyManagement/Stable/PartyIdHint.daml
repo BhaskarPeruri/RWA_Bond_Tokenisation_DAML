@@ -1,0 +1,16 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint (
+        module Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint
+    ) where
+import qualified CurrentSdk.GHC.Types
+data PartyIdHint
+  = PartyIdHint {partyIdHint :: CurrentSdk.GHC.Types.Text}

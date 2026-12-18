@@ -1,0 +1,361 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Bond.Issuance (
+        type Bond.Issuance.MintRequest(Bond.Issuance.MintRequest, amount,
+                                       beneficiary, instrumentId, issuer, reference),
+        type Bond.Issuance.MintRequest_Approve(Bond.Issuance.MintRequest_Approve,
+                                               beneficiaryAccountCid, instrumentCid),
+        type Bond.Issuance.MintRequest_Reject(Bond.Issuance.MintRequest_Reject,
+                                              reason),
+        type Bond.Issuance.MintRequest_Cancel(Bond.Issuance.MintRequest_Cancel),
+        type Bond.Issuance.MintRequest_ApproveResult(Bond.Issuance.MintRequest_ApproveResult,
+                                                     holdingCid),
+        type Bond.Issuance.MintRequest_RejectResult(Bond.Issuance.MintRequest_RejectResult,
+                                                    reason),
+        type Bond.Issuance.MintRequest_CancelResult(Bond.Issuance.MintRequest_CancelResult)
+    ) where
+import qualified Bond.Holding
+import qualified Bond.Instrument
+import qualified Bond.Types
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Fail
+    ()
+import qualified Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Desugar
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Exception
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Fail
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Interface.AnyView
+    ()
+import qualified CurrentSdk.DA.Internal.LF
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Prelude
+    ()
+import qualified Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Serializable.Instances
+    ()
+import qualified CurrentSdk.DA.Internal.Template
+import qualified Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Map
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Monoid
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Set
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.TextMap
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Time
+    ()
+import qualified CurrentSdk.Data.String
+import qualified Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes
+import qualified CurrentSdk.GHC.Err
+import qualified Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show
+import qualified CurrentSdk.GHC.Types
+data MintRequest_CancelResult = MintRequest_CancelResult {}
+data MintRequest_RejectResult
+  = MintRequest_RejectResult {reason :: CurrentSdk.GHC.Types.Text}
+data MintRequest_ApproveResult
+  = MintRequest_ApproveResult {holdingCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding)}
+data MintRequest_Cancel = MintRequest_Cancel {}
+data MintRequest_Reject
+  = MintRequest_Reject {reason :: CurrentSdk.GHC.Types.Text}
+data MintRequest_Approve
+  = MintRequest_Approve {instrumentCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument),
+                         beneficiaryAccountCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount)}
+data CurrentSdk.GHC.Types.DamlTemplate => MintRequest
+  = MintRequest {issuer :: CurrentSdk.DA.Internal.LF.Party,
+                 instrumentId :: Bond.Types.InstrumentId,
+                 beneficiary :: CurrentSdk.DA.Internal.LF.Party,
+                 amount :: (CurrentSdk.GHC.Types.Numeric 10),
+                 reference :: CurrentSdk.GHC.Types.Text}
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Issuance.MintRequest_RejectResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Issuance.MintRequest_Reject) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Issuance.MintRequest_CancelResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Issuance.MintRequest_Cancel) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Issuance.MintRequest_ApproveResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Issuance.MintRequest_Approve) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Issuance.MintRequest) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "reference" Bond.Issuance.MintRequest CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "reason" Bond.Issuance.MintRequest_Reject CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "reason" Bond.Issuance.MintRequest_RejectResult CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "issuer" Bond.Issuance.MintRequest CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "instrumentId" Bond.Issuance.MintRequest Bond.Types.InstrumentId)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "instrumentCid" Bond.Issuance.MintRequest_Approve (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "holdingCid" Bond.Issuance.MintRequest_ApproveResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "beneficiaryAccountCid" Bond.Issuance.MintRequest_Approve (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "beneficiary" Bond.Issuance.MintRequest CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "amount" Bond.Issuance.MintRequest (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyTemplate Bond.Issuance.MintRequest) where
+  _toAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Issuance.MintRequest Bond.Issuance.MintRequest_Reject Bond.Issuance.MintRequest_RejectResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Issuance.MintRequest Bond.Issuance.MintRequest_Cancel Bond.Issuance.MintRequest_CancelResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Issuance.MintRequest Bond.Issuance.MintRequest_Approve Bond.Issuance.MintRequest_ApproveResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Issuance.MintRequest CurrentSdk.DA.Internal.Template.Archive ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasTemplateTypeRep Bond.Issuance.MintRequest) where
+  _templateTypeRep _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasSignatory Bond.Issuance.MintRequest) where
+  signatory _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasObserver Bond.Issuance.MintRequest) where
+  observer _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Desugar.HasIsInterfaceType Bond.Issuance.MintRequest) where
+  _isInterfaceType _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyTemplate Bond.Issuance.MintRequest) where
+  _fromAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Issuance.MintRequest Bond.Issuance.MintRequest_Reject Bond.Issuance.MintRequest_RejectResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Issuance.MintRequest Bond.Issuance.MintRequest_Cancel Bond.Issuance.MintRequest_CancelResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Issuance.MintRequest Bond.Issuance.MintRequest_Approve Bond.Issuance.MintRequest_ApproveResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Issuance.MintRequest CurrentSdk.DA.Internal.Template.Archive ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFetch Bond.Issuance.MintRequest) where
+  fetch _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Issuance.MintRequest Bond.Issuance.MintRequest_Reject Bond.Issuance.MintRequest_RejectResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Issuance.MintRequest Bond.Issuance.MintRequest_Cancel Bond.Issuance.MintRequest_CancelResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Issuance.MintRequest Bond.Issuance.MintRequest_Approve Bond.Issuance.MintRequest_ApproveResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Issuance.MintRequest CurrentSdk.DA.Internal.Template.Archive ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasEnsure Bond.Issuance.MintRequest) where
+  ensure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasCreate Bond.Issuance.MintRequest) where
+  create _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasArchive Bond.Issuance.MintRequest) where
+  archive _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "reference" Bond.Issuance.MintRequest CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "reason" Bond.Issuance.MintRequest_Reject CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "reason" Bond.Issuance.MintRequest_RejectResult CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "issuer" Bond.Issuance.MintRequest CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "instrumentId" Bond.Issuance.MintRequest Bond.Types.InstrumentId)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "instrumentCid" Bond.Issuance.MintRequest_Approve (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "holdingCid" Bond.Issuance.MintRequest_ApproveResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "beneficiaryAccountCid" Bond.Issuance.MintRequest_Approve (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "beneficiary" Bond.Issuance.MintRequest CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "amount" Bond.Issuance.MintRequest (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Issuance.MintRequest_RejectResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Issuance.MintRequest_Reject) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Issuance.MintRequest_CancelResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Issuance.MintRequest_Cancel) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Issuance.MintRequest_ApproveResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Issuance.MintRequest_Approve) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Issuance.MintRequest) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))

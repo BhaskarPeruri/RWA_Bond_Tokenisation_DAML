@@ -1,0 +1,15 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.Submit.Stable.PackageId (
+        module Daml.Script.Internal.Questions.Submit.Stable.PackageId
+    ) where
+import qualified CurrentSdk.GHC.Types
+data PackageId = PackageId {unpack :: CurrentSdk.GHC.Types.Text}

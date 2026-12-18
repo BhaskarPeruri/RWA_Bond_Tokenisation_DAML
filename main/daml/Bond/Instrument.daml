@@ -1,0 +1,97 @@
+-- | Bond instruments: the registrar's on-ledger record of a bond's terms and status.
+--
+-- Lifecycle: the issuer proposes an instrument, the registrar accepts it, and from
+-- then on the registrar can pause and resume it.
+module Bond.Instrument where
+
+import Bond.Types
+
+-- | An issuer's request that a registrar administer a new bond.
+template BondInstrumentProposal
+  with
+    issuer : Party
+    instrumentId : InstrumentId
+    terms : BondTerms
+  where
+    signatory issuer
+    observer instrumentId.admin
+    ensure instrumentId.id /= "" && validBondTerms terms
+
+    -- The registrar accepts and creates the instrument, co-signed by the issuer.
+    choice BondInstrumentProposal_Accept : BondInstrumentProposal_AcceptResult
+      controller instrumentId.admin
+      do
+        instrumentCid <- create BondInstrument with
+          issuer
+          instrumentId
+          terms
+          paused = False
+        pure BondInstrumentProposal_AcceptResult with instrumentCid
+
+    choice BondInstrumentProposal_Reject : BondInstrumentProposal_RejectResult
+      controller instrumentId.admin
+      do pure BondInstrumentProposal_RejectResult
+
+    choice BondInstrumentProposal_Withdraw : BondInstrumentProposal_WithdrawResult
+      controller issuer
+      do pure BondInstrumentProposal_WithdrawResult
+
+data BondInstrumentProposal_AcceptResult = BondInstrumentProposal_AcceptResult
+  with
+    instrumentCid : ContractId BondInstrument
+  deriving (Eq, Show)
+
+data BondInstrumentProposal_RejectResult = BondInstrumentProposal_RejectResult {}
+  deriving (Eq, Show)
+
+data BondInstrumentProposal_WithdrawResult = BondInstrumentProposal_WithdrawResult {}
+  deriving (Eq, Show)
+
+-- | A bond administered by a registrar and issued by an issuer.
+--
+-- Investors never observe this contract. The registrar shares it with them through
+-- explicit disclosure when they transfer, which is the role the CIP-56 choice
+-- context plays.
+--
+-- Trust assumption: the registrar MUST keep at most one active `BondInstrument`
+-- per `instrumentId`. Daml 3 has no contract keys to enforce this on the ledger.
+template BondInstrument
+  with
+    issuer : Party
+    instrumentId : InstrumentId
+    terms : BondTerms
+    paused : Bool
+      -- ^ While True, minting, transfers and transfer acceptance fail.
+      -- Coupon payments and redemption continue, because investors stay entitled to them.
+  where
+    signatory instrumentId.admin, issuer
+    ensure instrumentId.id /= "" && validBondTerms terms
+
+    -- The registrar pauses or resumes all movements of the bond.
+    choice BondInstrument_SetPaused : BondInstrument_SetPausedResult
+      with
+        newPaused : Bool
+      controller instrumentId.admin
+      do
+        require "the paused flag changes" (newPaused /= paused)
+        instrumentCid <- create this with paused = newPaused
+        pure BondInstrument_SetPausedResult with instrumentCid
+
+data BondInstrument_SetPausedResult = BondInstrument_SetPausedResult
+  with
+    instrumentCid : ContractId BondInstrument
+  deriving (Eq, Show)
+
+-- | Fetches an instrument and checks that it is the one `instrumentId` names.
+fetchInstrument : InstrumentId -> ContractId BondInstrument -> Update BondInstrument
+fetchInstrument instrumentId instrumentCid = do
+  instrument <- fetch instrumentCid
+  require "the instrument matches the expected instrumentId" (instrument.instrumentId == instrumentId)
+  pure instrument
+
+-- | Like `fetchInstrument`, and also checks that the instrument is not paused.
+fetchActiveInstrument : InstrumentId -> ContractId BondInstrument -> Update BondInstrument
+fetchActiveInstrument instrumentId instrumentCid = do
+  instrument <- fetchInstrument instrumentId instrumentCid
+  require "the instrument is not paused" (not instrument.paused)
+  pure instrument

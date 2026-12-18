@@ -1,0 +1,180 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Bond.Types (
+        Bond.Types.require, Bond.Types.startOfDay, Bond.Types.couponsDueBy,
+        Bond.Types.nextUnpaidCoupon, Bond.Types.validBondTerms,
+        type Bond.Types.InstrumentId(Bond.Types.InstrumentId, admin, id),
+        type Bond.Types.BondTerms(Bond.Types.BondTerms, couponDates,
+                                  couponPerUnit, currency, faceValuePerUnit, isin, maturityDate)
+    ) where
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Assert
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Exception
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Fail
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Interface.AnyView
+    ()
+import CurrentSdk.DA.Internal.LF
+import CurrentSdk.DA.Internal.Prelude
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Prelude
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Serializable.Instances
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Map
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Monoid
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Set
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Time
+    ()
+import CurrentSdk.Data.String
+import Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes
+import CurrentSdk.GHC.Err
+import Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show
+import CurrentSdk.GHC.Types
+data BondTerms
+  = BondTerms {isin :: CurrentSdk.GHC.Types.Text,
+               currency :: CurrentSdk.GHC.Types.Text,
+               faceValuePerUnit :: (CurrentSdk.GHC.Types.Numeric 10),
+               couponPerUnit :: (CurrentSdk.GHC.Types.Numeric 10),
+               couponDates :: ([] CurrentSdk.DA.Internal.LF.Date),
+               maturityDate :: CurrentSdk.DA.Internal.LF.Date}
+data InstrumentId
+  = InstrumentId {admin :: CurrentSdk.DA.Internal.LF.Party,
+                  id :: CurrentSdk.GHC.Types.Text}
+validBondTerms ::
+  (Bond.Types.BondTerms -> CurrentSdk.GHC.Types.Bool)
+validBondTerms _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+startOfDay ::
+  (CurrentSdk.DA.Internal.LF.Date -> CurrentSdk.DA.Internal.LF.Time)
+startOfDay _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+require ::
+  (forall (m :: (* -> *)).
+   ((Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Assert.CanAssert m) =>
+    (CurrentSdk.GHC.Types.Text
+     -> (CurrentSdk.GHC.Types.Bool -> (m ())))))
+require _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+couponsDueBy ::
+  (Bond.Types.BondTerms
+   -> (CurrentSdk.DA.Internal.LF.Time
+       -> (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Date)))
+couponsDueBy _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+nextUnpaidCoupon ::
+  (Bond.Types.BondTerms
+   -> ((CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Date)
+       -> (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Date)))
+nextUnpaidCoupon _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Types.InstrumentId) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Types.BondTerms) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "maturityDate" Bond.Types.BondTerms CurrentSdk.DA.Internal.LF.Date)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "isin" Bond.Types.BondTerms CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "id" Bond.Types.InstrumentId CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "faceValuePerUnit" Bond.Types.BondTerms (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "currency" Bond.Types.BondTerms CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "couponPerUnit" Bond.Types.BondTerms (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "couponDates" Bond.Types.BondTerms ([] CurrentSdk.DA.Internal.LF.Date))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "admin" Bond.Types.InstrumentId CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Ord Bond.Types.InstrumentId) where
+  compare _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (>) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (>=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  max _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  min _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "maturityDate" Bond.Types.BondTerms CurrentSdk.DA.Internal.LF.Date)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "isin" Bond.Types.BondTerms CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "id" Bond.Types.InstrumentId CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "faceValuePerUnit" Bond.Types.BondTerms (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "currency" Bond.Types.BondTerms CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "couponPerUnit" Bond.Types.BondTerms (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "couponDates" Bond.Types.BondTerms ([] CurrentSdk.DA.Internal.LF.Date))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "admin" Bond.Types.InstrumentId CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Types.InstrumentId) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Types.BondTerms) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))

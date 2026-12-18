@@ -1,0 +1,54 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module GHC.Base (
+        module GHC.Base,
+        Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Base.Functor(..)
+    ) where
+import qualified CurrentSdk.Data.String
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Base
+import qualified CurrentSdk.GHC.Err
+import qualified CurrentSdk.GHC.Types
+otherwise :: CurrentSdk.GHC.Types.Bool
+otherwise
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+foldr ::
+  (forall a. (forall b. ((a -> (b -> b)) -> (b -> (([] a) -> b)))))
+foldr _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+map :: (forall a. (forall b. ((a -> b) -> (([] a) -> ([] b)))))
+map _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+const :: (forall a. (forall b. (a -> (b -> a))))
+const _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+(.) ::
+  (forall b.
+   (forall c. (forall a. ((b -> c) -> ((a -> b) -> (a -> c))))))
+(.) _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+(++) ::
+  (CurrentSdk.GHC.Types.Text
+   -> (CurrentSdk.GHC.Types.Text -> CurrentSdk.GHC.Types.Text))
+(++) _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+($) :: (forall r. (forall a. (forall b. ((a -> b) -> (a -> b)))))
+($) _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+infixr 9 .
+infixr 5 ++
+infixr 0 $

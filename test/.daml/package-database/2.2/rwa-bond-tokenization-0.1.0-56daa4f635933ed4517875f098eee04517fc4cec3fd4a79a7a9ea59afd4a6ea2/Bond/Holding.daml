@@ -1,0 +1,1413 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Bond.Holding (
+        type Bond.Holding.BondHolding_TransferResult(Bond.Holding.BondHolding_TransferResult,
+                                                     offerCid, senderChangeCid),
+        type Bond.Holding.BondHolding_PayCouponResult(Bond.Holding.BondHolding_PayCouponResult,
+                                                      holdingCid, paymentCid),
+        type Bond.Holding.BondHolding_RedeemResult(Bond.Holding.BondHolding_RedeemResult,
+                                                   paymentCid),
+        type Bond.Holding.BondTransferOffer(Bond.Holding.BondTransferOffer,
+                                            amount, couponsPaidThrough, executeBefore, instrumentId,
+                                            receiver, sender),
+        type Bond.Holding.BondTransferOffer_Accept(Bond.Holding.BondTransferOffer_Accept,
+                                                   instrumentCid, receiverAccountCid),
+        type Bond.Holding.BondTransferOffer_Reject(Bond.Holding.BondTransferOffer_Reject),
+        Bond.Holding.requireActiveAccount,
+        type Bond.Holding.BondTransferOffer_Withdraw(Bond.Holding.BondTransferOffer_Withdraw),
+        type Bond.Holding.InvestorAccountRequest(Bond.Holding.InvestorAccountRequest,
+                                                 investor, registrar),
+        type Bond.Holding.InvestorAccountRequest_Approve(Bond.Holding.InvestorAccountRequest_Approve,
+                                                         kycReference),
+        type Bond.Holding.InvestorAccountRequest_Reject(Bond.Holding.InvestorAccountRequest_Reject),
+        type Bond.Holding.InvestorAccountRequest_Withdraw(Bond.Holding.InvestorAccountRequest_Withdraw),
+        type Bond.Holding.InvestorAccountRequest_ApproveResult(Bond.Holding.InvestorAccountRequest_ApproveResult,
+                                                               accountCid),
+        type Bond.Holding.InvestorAccountRequest_RejectResult(Bond.Holding.InvestorAccountRequest_RejectResult),
+        type Bond.Holding.InvestorAccountRequest_WithdrawResult(Bond.Holding.InvestorAccountRequest_WithdrawResult),
+        type Bond.Holding.InvestorAccount(Bond.Holding.InvestorAccount,
+                                          frozen, investor, kycReference, registrar),
+        type Bond.Holding.InvestorAccount_SetFrozen(Bond.Holding.InvestorAccount_SetFrozen,
+                                                    newFrozen, reason),
+        type Bond.Holding.InvestorAccount_Credit(Bond.Holding.InvestorAccount_Credit,
+                                                 amount, couponsPaidThrough, instrumentId),
+        type Bond.Holding.BondTransferOffer_AcceptResult(Bond.Holding.BondTransferOffer_AcceptResult,
+                                                         holdingCid),
+        type Bond.Holding.InvestorAccount_SetFrozenResult(Bond.Holding.InvestorAccount_SetFrozenResult,
+                                                          accountCid),
+        type Bond.Holding.InvestorAccount_CreditResult(Bond.Holding.InvestorAccount_CreditResult,
+                                                       holdingCid),
+        type Bond.Holding.BondHolding(Bond.Holding.BondHolding, amount,
+                                      couponsPaidThrough, instrumentId, owner),
+        type Bond.Holding.BondHolding_Split(Bond.Holding.BondHolding_Split,
+                                            splitAmount),
+        type Bond.Holding.BondHolding_Merge(Bond.Holding.BondHolding_Merge,
+                                            otherHoldingCids),
+        type Bond.Holding.BondHolding_Transfer(Bond.Holding.BondHolding_Transfer,
+                                               executeBefore, instrumentCid, receiver,
+                                               senderAccountCid, transferAmount),
+        type Bond.Holding.BondHolding_PayCoupon(Bond.Holding.BondHolding_PayCoupon,
+                                                couponDate, instrumentCid),
+        type Bond.Holding.BondHolding_Redeem(Bond.Holding.BondHolding_Redeem,
+                                             instrumentCid),
+        type Bond.Holding.BondHolding_SplitResult(Bond.Holding.BondHolding_SplitResult,
+                                                  remainderCid, splitCid),
+        type Bond.Holding.BondHolding_MergeResult(Bond.Holding.BondHolding_MergeResult,
+                                                  mergedCid),
+        type Bond.Holding.BondTransferOffer_RejectResult(Bond.Holding.BondTransferOffer_RejectResult,
+                                                         senderHoldingCid),
+        type Bond.Holding.BondTransferOffer_WithdrawResult(Bond.Holding.BondTransferOffer_WithdrawResult,
+                                                           senderHoldingCid)
+    ) where
+import Bond.Instrument
+import Bond.Payment
+import Bond.Types
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Fail
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Desugar
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Exception
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Fail
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Interface.AnyView
+    ()
+import CurrentSdk.DA.Internal.LF
+import CurrentSdk.DA.Internal.Prelude
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Prelude
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Serializable.Instances
+    ()
+import CurrentSdk.DA.Internal.Template
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Map
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Monoid
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Set
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.TextMap
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Time
+    ()
+import CurrentSdk.Data.String
+import Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes
+import CurrentSdk.GHC.Err
+import Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show
+import CurrentSdk.GHC.Types
+data BondTransferOffer_WithdrawResult
+  = BondTransferOffer_WithdrawResult {senderHoldingCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding)}
+data BondTransferOffer_RejectResult
+  = BondTransferOffer_RejectResult {senderHoldingCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding)}
+data BondTransferOffer_AcceptResult
+  = BondTransferOffer_AcceptResult {holdingCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding)}
+data BondTransferOffer_Withdraw = BondTransferOffer_Withdraw {}
+data BondTransferOffer_Reject = BondTransferOffer_Reject {}
+data BondTransferOffer_Accept
+  = BondTransferOffer_Accept {instrumentCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument),
+                              receiverAccountCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount)}
+data CurrentSdk.GHC.Types.DamlTemplate => BondTransferOffer
+  = BondTransferOffer {instrumentId :: Bond.Types.InstrumentId,
+                       sender :: CurrentSdk.DA.Internal.LF.Party,
+                       receiver :: CurrentSdk.DA.Internal.LF.Party,
+                       amount :: (CurrentSdk.GHC.Types.Numeric 10),
+                       couponsPaidThrough :: (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Date),
+                       executeBefore :: CurrentSdk.DA.Internal.LF.Time}
+data BondHolding_RedeemResult
+  = BondHolding_RedeemResult {paymentCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Payment.LifecyclePayment)}
+data BondHolding_PayCouponResult
+  = BondHolding_PayCouponResult {holdingCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding),
+                                 paymentCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Payment.LifecyclePayment)}
+data BondHolding_TransferResult
+  = BondHolding_TransferResult {offerCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondTransferOffer),
+                                senderChangeCid :: (CurrentSdk.DA.Internal.Prelude.Optional (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))}
+data BondHolding_MergeResult
+  = BondHolding_MergeResult {mergedCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding)}
+data BondHolding_SplitResult
+  = BondHolding_SplitResult {splitCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding),
+                             remainderCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding)}
+data BondHolding_Redeem
+  = BondHolding_Redeem {instrumentCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument)}
+data BondHolding_PayCoupon
+  = BondHolding_PayCoupon {instrumentCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument),
+                           couponDate :: CurrentSdk.DA.Internal.LF.Date}
+data BondHolding_Transfer
+  = BondHolding_Transfer {receiver :: CurrentSdk.DA.Internal.LF.Party,
+                          transferAmount :: (CurrentSdk.GHC.Types.Numeric 10),
+                          executeBefore :: CurrentSdk.DA.Internal.LF.Time,
+                          instrumentCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument),
+                          senderAccountCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount)}
+data BondHolding_Merge
+  = BondHolding_Merge {otherHoldingCids :: ([] (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))}
+data BondHolding_Split
+  = BondHolding_Split {splitAmount :: (CurrentSdk.GHC.Types.Numeric 10)}
+data CurrentSdk.GHC.Types.DamlTemplate => BondHolding
+  = BondHolding {instrumentId :: Bond.Types.InstrumentId,
+                 owner :: CurrentSdk.DA.Internal.LF.Party,
+                 amount :: (CurrentSdk.GHC.Types.Numeric 10),
+                 couponsPaidThrough :: (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Date)}
+data InvestorAccount_CreditResult
+  = InvestorAccount_CreditResult {holdingCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding)}
+data InvestorAccount_SetFrozenResult
+  = InvestorAccount_SetFrozenResult {accountCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount)}
+data InvestorAccount_Credit
+  = InvestorAccount_Credit {instrumentId :: Bond.Types.InstrumentId,
+                            amount :: (CurrentSdk.GHC.Types.Numeric 10),
+                            couponsPaidThrough :: (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Date)}
+data InvestorAccount_SetFrozen
+  = InvestorAccount_SetFrozen {newFrozen :: CurrentSdk.GHC.Types.Bool,
+                               reason :: CurrentSdk.GHC.Types.Text}
+data CurrentSdk.GHC.Types.DamlTemplate => InvestorAccount
+  = InvestorAccount {registrar :: CurrentSdk.DA.Internal.LF.Party,
+                     investor :: CurrentSdk.DA.Internal.LF.Party,
+                     kycReference :: CurrentSdk.GHC.Types.Text,
+                     frozen :: CurrentSdk.GHC.Types.Bool}
+data InvestorAccountRequest_WithdrawResult
+  = InvestorAccountRequest_WithdrawResult {}
+data InvestorAccountRequest_RejectResult
+  = InvestorAccountRequest_RejectResult {}
+data InvestorAccountRequest_ApproveResult
+  = InvestorAccountRequest_ApproveResult {accountCid :: (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount)}
+data InvestorAccountRequest_Withdraw
+  = InvestorAccountRequest_Withdraw {}
+data InvestorAccountRequest_Reject
+  = InvestorAccountRequest_Reject {}
+data InvestorAccountRequest_Approve
+  = InvestorAccountRequest_Approve {kycReference :: CurrentSdk.GHC.Types.Text}
+data CurrentSdk.GHC.Types.DamlTemplate => InvestorAccountRequest
+  = InvestorAccountRequest {registrar :: CurrentSdk.DA.Internal.LF.Party,
+                            investor :: CurrentSdk.DA.Internal.LF.Party}
+requireActiveAccount ::
+  (CurrentSdk.DA.Internal.LF.Party
+   -> (CurrentSdk.DA.Internal.LF.Party
+       -> ((CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount)
+           -> (CurrentSdk.DA.Internal.LF.Update ()))))
+requireActiveAccount _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.InvestorAccount_SetFrozenResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.InvestorAccount_SetFrozen) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.InvestorAccount_CreditResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.InvestorAccount_Credit) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.InvestorAccountRequest_WithdrawResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.InvestorAccountRequest_Withdraw) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.InvestorAccountRequest_RejectResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.InvestorAccountRequest_Reject) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.InvestorAccountRequest_ApproveResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.InvestorAccountRequest_Approve) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.InvestorAccountRequest) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.InvestorAccount) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondTransferOffer_WithdrawResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondTransferOffer_Withdraw) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondTransferOffer_RejectResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondTransferOffer_Reject) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondTransferOffer_AcceptResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondTransferOffer_Accept) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondTransferOffer) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondHolding_TransferResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondHolding_Transfer) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondHolding_SplitResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondHolding_Split) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondHolding_RedeemResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondHolding_Redeem) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondHolding_PayCouponResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondHolding_PayCoupon) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondHolding_MergeResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondHolding_Merge) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Holding.BondHolding) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "transferAmount" Bond.Holding.BondHolding_Transfer (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "splitCid" Bond.Holding.BondHolding_SplitResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "splitAmount" Bond.Holding.BondHolding_Split (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "senderHoldingCid" Bond.Holding.BondTransferOffer_WithdrawResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "senderHoldingCid" Bond.Holding.BondTransferOffer_RejectResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "senderChangeCid" Bond.Holding.BondHolding_TransferResult (CurrentSdk.DA.Internal.Prelude.Optional (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding)))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "senderAccountCid" Bond.Holding.BondHolding_Transfer (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "sender" Bond.Holding.BondTransferOffer CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "remainderCid" Bond.Holding.BondHolding_SplitResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "registrar" Bond.Holding.InvestorAccountRequest CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "registrar" Bond.Holding.InvestorAccount CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "receiverAccountCid" Bond.Holding.BondTransferOffer_Accept (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "receiver" Bond.Holding.BondTransferOffer CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "receiver" Bond.Holding.BondHolding_Transfer CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "reason" Bond.Holding.InvestorAccount_SetFrozen CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "paymentCid" Bond.Holding.BondHolding_RedeemResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Payment.LifecyclePayment))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "paymentCid" Bond.Holding.BondHolding_PayCouponResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Payment.LifecyclePayment))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "owner" Bond.Holding.BondHolding CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "otherHoldingCids" Bond.Holding.BondHolding_Merge ([] (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding)))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "offerCid" Bond.Holding.BondHolding_TransferResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondTransferOffer))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "newFrozen" Bond.Holding.InvestorAccount_SetFrozen CurrentSdk.GHC.Types.Bool)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "mergedCid" Bond.Holding.BondHolding_MergeResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "kycReference" Bond.Holding.InvestorAccount CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "kycReference" Bond.Holding.InvestorAccountRequest_Approve CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "investor" Bond.Holding.InvestorAccountRequest CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "investor" Bond.Holding.InvestorAccount CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "instrumentId" Bond.Holding.InvestorAccount_Credit Bond.Types.InstrumentId)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "instrumentId" Bond.Holding.BondTransferOffer Bond.Types.InstrumentId)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "instrumentId" Bond.Holding.BondHolding Bond.Types.InstrumentId)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "instrumentCid" Bond.Holding.BondTransferOffer_Accept (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "instrumentCid" Bond.Holding.BondHolding_Transfer (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "instrumentCid" Bond.Holding.BondHolding_Redeem (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "instrumentCid" Bond.Holding.BondHolding_PayCoupon (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "holdingCid" Bond.Holding.InvestorAccount_CreditResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "holdingCid" Bond.Holding.BondTransferOffer_AcceptResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "holdingCid" Bond.Holding.BondHolding_PayCouponResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "frozen" Bond.Holding.InvestorAccount CurrentSdk.GHC.Types.Bool)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "executeBefore" Bond.Holding.BondTransferOffer CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "executeBefore" Bond.Holding.BondHolding_Transfer CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "couponsPaidThrough" Bond.Holding.InvestorAccount_Credit (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Date))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "couponsPaidThrough" Bond.Holding.BondTransferOffer (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Date))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "couponsPaidThrough" Bond.Holding.BondHolding (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Date))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "couponDate" Bond.Holding.BondHolding_PayCoupon CurrentSdk.DA.Internal.LF.Date)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "amount" Bond.Holding.InvestorAccount_Credit (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "amount" Bond.Holding.BondTransferOffer (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "amount" Bond.Holding.BondHolding (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "accountCid" Bond.Holding.InvestorAccount_SetFrozenResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "accountCid" Bond.Holding.InvestorAccountRequest_ApproveResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyTemplate Bond.Holding.InvestorAccountRequest) where
+  _toAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyTemplate Bond.Holding.InvestorAccount) where
+  _toAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyTemplate Bond.Holding.BondTransferOffer) where
+  _toAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyTemplate Bond.Holding.BondHolding) where
+  _toAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.InvestorAccountRequest Bond.Holding.InvestorAccountRequest_Withdraw Bond.Holding.InvestorAccountRequest_WithdrawResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.InvestorAccountRequest Bond.Holding.InvestorAccountRequest_Reject Bond.Holding.InvestorAccountRequest_RejectResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.InvestorAccountRequest Bond.Holding.InvestorAccountRequest_Approve Bond.Holding.InvestorAccountRequest_ApproveResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.InvestorAccountRequest CurrentSdk.DA.Internal.Template.Archive ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.InvestorAccount Bond.Holding.InvestorAccount_SetFrozen Bond.Holding.InvestorAccount_SetFrozenResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.InvestorAccount Bond.Holding.InvestorAccount_Credit Bond.Holding.InvestorAccount_CreditResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.InvestorAccount CurrentSdk.DA.Internal.Template.Archive ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.BondTransferOffer Bond.Holding.BondTransferOffer_Withdraw Bond.Holding.BondTransferOffer_WithdrawResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.BondTransferOffer Bond.Holding.BondTransferOffer_Reject Bond.Holding.BondTransferOffer_RejectResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.BondTransferOffer Bond.Holding.BondTransferOffer_Accept Bond.Holding.BondTransferOffer_AcceptResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.BondTransferOffer CurrentSdk.DA.Internal.Template.Archive ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.BondHolding Bond.Holding.BondHolding_Transfer Bond.Holding.BondHolding_TransferResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.BondHolding Bond.Holding.BondHolding_Split Bond.Holding.BondHolding_SplitResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.BondHolding Bond.Holding.BondHolding_Redeem Bond.Holding.BondHolding_RedeemResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.BondHolding Bond.Holding.BondHolding_PayCoupon Bond.Holding.BondHolding_PayCouponResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.BondHolding Bond.Holding.BondHolding_Merge Bond.Holding.BondHolding_MergeResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Holding.BondHolding CurrentSdk.DA.Internal.Template.Archive ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasTemplateTypeRep Bond.Holding.InvestorAccountRequest) where
+  _templateTypeRep _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasTemplateTypeRep Bond.Holding.InvestorAccount) where
+  _templateTypeRep _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasTemplateTypeRep Bond.Holding.BondTransferOffer) where
+  _templateTypeRep _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasTemplateTypeRep Bond.Holding.BondHolding) where
+  _templateTypeRep _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasSignatory Bond.Holding.InvestorAccountRequest) where
+  signatory _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasSignatory Bond.Holding.InvestorAccount) where
+  signatory _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasSignatory Bond.Holding.BondTransferOffer) where
+  signatory _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasSignatory Bond.Holding.BondHolding) where
+  signatory _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasObserver Bond.Holding.InvestorAccountRequest) where
+  observer _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasObserver Bond.Holding.InvestorAccount) where
+  observer _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasObserver Bond.Holding.BondTransferOffer) where
+  observer _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasObserver Bond.Holding.BondHolding) where
+  observer _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Desugar.HasIsInterfaceType Bond.Holding.InvestorAccountRequest) where
+  _isInterfaceType _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Desugar.HasIsInterfaceType Bond.Holding.InvestorAccount) where
+  _isInterfaceType _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Desugar.HasIsInterfaceType Bond.Holding.BondTransferOffer) where
+  _isInterfaceType _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Desugar.HasIsInterfaceType Bond.Holding.BondHolding) where
+  _isInterfaceType _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyTemplate Bond.Holding.InvestorAccountRequest) where
+  _fromAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyTemplate Bond.Holding.InvestorAccount) where
+  _fromAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyTemplate Bond.Holding.BondTransferOffer) where
+  _fromAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyTemplate Bond.Holding.BondHolding) where
+  _fromAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.InvestorAccountRequest Bond.Holding.InvestorAccountRequest_Withdraw Bond.Holding.InvestorAccountRequest_WithdrawResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.InvestorAccountRequest Bond.Holding.InvestorAccountRequest_Reject Bond.Holding.InvestorAccountRequest_RejectResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.InvestorAccountRequest Bond.Holding.InvestorAccountRequest_Approve Bond.Holding.InvestorAccountRequest_ApproveResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.InvestorAccountRequest CurrentSdk.DA.Internal.Template.Archive ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.InvestorAccount Bond.Holding.InvestorAccount_SetFrozen Bond.Holding.InvestorAccount_SetFrozenResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.InvestorAccount Bond.Holding.InvestorAccount_Credit Bond.Holding.InvestorAccount_CreditResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.InvestorAccount CurrentSdk.DA.Internal.Template.Archive ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.BondTransferOffer Bond.Holding.BondTransferOffer_Withdraw Bond.Holding.BondTransferOffer_WithdrawResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.BondTransferOffer Bond.Holding.BondTransferOffer_Reject Bond.Holding.BondTransferOffer_RejectResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.BondTransferOffer Bond.Holding.BondTransferOffer_Accept Bond.Holding.BondTransferOffer_AcceptResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.BondTransferOffer CurrentSdk.DA.Internal.Template.Archive ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.BondHolding Bond.Holding.BondHolding_Transfer Bond.Holding.BondHolding_TransferResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.BondHolding Bond.Holding.BondHolding_Split Bond.Holding.BondHolding_SplitResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.BondHolding Bond.Holding.BondHolding_Redeem Bond.Holding.BondHolding_RedeemResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.BondHolding Bond.Holding.BondHolding_PayCoupon Bond.Holding.BondHolding_PayCouponResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.BondHolding Bond.Holding.BondHolding_Merge Bond.Holding.BondHolding_MergeResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Holding.BondHolding CurrentSdk.DA.Internal.Template.Archive ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFetch Bond.Holding.InvestorAccountRequest) where
+  fetch _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFetch Bond.Holding.InvestorAccount) where
+  fetch _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFetch Bond.Holding.BondTransferOffer) where
+  fetch _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFetch Bond.Holding.BondHolding) where
+  fetch _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.InvestorAccountRequest Bond.Holding.InvestorAccountRequest_Withdraw Bond.Holding.InvestorAccountRequest_WithdrawResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.InvestorAccountRequest Bond.Holding.InvestorAccountRequest_Reject Bond.Holding.InvestorAccountRequest_RejectResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.InvestorAccountRequest Bond.Holding.InvestorAccountRequest_Approve Bond.Holding.InvestorAccountRequest_ApproveResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.InvestorAccountRequest CurrentSdk.DA.Internal.Template.Archive ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.InvestorAccount Bond.Holding.InvestorAccount_SetFrozen Bond.Holding.InvestorAccount_SetFrozenResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.InvestorAccount Bond.Holding.InvestorAccount_Credit Bond.Holding.InvestorAccount_CreditResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.InvestorAccount CurrentSdk.DA.Internal.Template.Archive ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.BondTransferOffer Bond.Holding.BondTransferOffer_Withdraw Bond.Holding.BondTransferOffer_WithdrawResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.BondTransferOffer Bond.Holding.BondTransferOffer_Reject Bond.Holding.BondTransferOffer_RejectResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.BondTransferOffer Bond.Holding.BondTransferOffer_Accept Bond.Holding.BondTransferOffer_AcceptResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.BondTransferOffer CurrentSdk.DA.Internal.Template.Archive ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.BondHolding Bond.Holding.BondHolding_Transfer Bond.Holding.BondHolding_TransferResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.BondHolding Bond.Holding.BondHolding_Split Bond.Holding.BondHolding_SplitResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.BondHolding Bond.Holding.BondHolding_Redeem Bond.Holding.BondHolding_RedeemResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.BondHolding Bond.Holding.BondHolding_PayCoupon Bond.Holding.BondHolding_PayCouponResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.BondHolding Bond.Holding.BondHolding_Merge Bond.Holding.BondHolding_MergeResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Holding.BondHolding CurrentSdk.DA.Internal.Template.Archive ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasEnsure Bond.Holding.InvestorAccountRequest) where
+  ensure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasEnsure Bond.Holding.InvestorAccount) where
+  ensure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasEnsure Bond.Holding.BondTransferOffer) where
+  ensure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasEnsure Bond.Holding.BondHolding) where
+  ensure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasCreate Bond.Holding.InvestorAccountRequest) where
+  create _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasCreate Bond.Holding.InvestorAccount) where
+  create _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasCreate Bond.Holding.BondTransferOffer) where
+  create _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasCreate Bond.Holding.BondHolding) where
+  create _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasArchive Bond.Holding.InvestorAccountRequest) where
+  archive _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasArchive Bond.Holding.InvestorAccount) where
+  archive _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasArchive Bond.Holding.BondTransferOffer) where
+  archive _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasArchive Bond.Holding.BondHolding) where
+  archive _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "transferAmount" Bond.Holding.BondHolding_Transfer (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "splitCid" Bond.Holding.BondHolding_SplitResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "splitAmount" Bond.Holding.BondHolding_Split (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "senderHoldingCid" Bond.Holding.BondTransferOffer_WithdrawResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "senderHoldingCid" Bond.Holding.BondTransferOffer_RejectResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "senderChangeCid" Bond.Holding.BondHolding_TransferResult (CurrentSdk.DA.Internal.Prelude.Optional (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding)))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "senderAccountCid" Bond.Holding.BondHolding_Transfer (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "sender" Bond.Holding.BondTransferOffer CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "remainderCid" Bond.Holding.BondHolding_SplitResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "registrar" Bond.Holding.InvestorAccountRequest CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "registrar" Bond.Holding.InvestorAccount CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "receiverAccountCid" Bond.Holding.BondTransferOffer_Accept (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "receiver" Bond.Holding.BondTransferOffer CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "receiver" Bond.Holding.BondHolding_Transfer CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "reason" Bond.Holding.InvestorAccount_SetFrozen CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "paymentCid" Bond.Holding.BondHolding_RedeemResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Payment.LifecyclePayment))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "paymentCid" Bond.Holding.BondHolding_PayCouponResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Payment.LifecyclePayment))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "owner" Bond.Holding.BondHolding CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "otherHoldingCids" Bond.Holding.BondHolding_Merge ([] (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding)))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "offerCid" Bond.Holding.BondHolding_TransferResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondTransferOffer))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "newFrozen" Bond.Holding.InvestorAccount_SetFrozen CurrentSdk.GHC.Types.Bool)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "mergedCid" Bond.Holding.BondHolding_MergeResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "kycReference" Bond.Holding.InvestorAccount CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "kycReference" Bond.Holding.InvestorAccountRequest_Approve CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "investor" Bond.Holding.InvestorAccountRequest CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "investor" Bond.Holding.InvestorAccount CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "instrumentId" Bond.Holding.InvestorAccount_Credit Bond.Types.InstrumentId)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "instrumentId" Bond.Holding.BondTransferOffer Bond.Types.InstrumentId)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "instrumentId" Bond.Holding.BondHolding Bond.Types.InstrumentId)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "instrumentCid" Bond.Holding.BondTransferOffer_Accept (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "instrumentCid" Bond.Holding.BondHolding_Transfer (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "instrumentCid" Bond.Holding.BondHolding_Redeem (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "instrumentCid" Bond.Holding.BondHolding_PayCoupon (CurrentSdk.DA.Internal.LF.ContractId Bond.Instrument.BondInstrument))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "holdingCid" Bond.Holding.InvestorAccount_CreditResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "holdingCid" Bond.Holding.BondTransferOffer_AcceptResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "holdingCid" Bond.Holding.BondHolding_PayCouponResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.BondHolding))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "frozen" Bond.Holding.InvestorAccount CurrentSdk.GHC.Types.Bool)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "executeBefore" Bond.Holding.BondTransferOffer CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "executeBefore" Bond.Holding.BondHolding_Transfer CurrentSdk.DA.Internal.LF.Time)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "couponsPaidThrough" Bond.Holding.InvestorAccount_Credit (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Date))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "couponsPaidThrough" Bond.Holding.BondTransferOffer (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Date))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "couponsPaidThrough" Bond.Holding.BondHolding (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Date))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "couponDate" Bond.Holding.BondHolding_PayCoupon CurrentSdk.DA.Internal.LF.Date)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "amount" Bond.Holding.InvestorAccount_Credit (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "amount" Bond.Holding.BondTransferOffer (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "amount" Bond.Holding.BondHolding (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "accountCid" Bond.Holding.InvestorAccount_SetFrozenResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "accountCid" Bond.Holding.InvestorAccountRequest_ApproveResult (CurrentSdk.DA.Internal.LF.ContractId Bond.Holding.InvestorAccount))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.InvestorAccount_SetFrozenResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.InvestorAccount_SetFrozen) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.InvestorAccount_CreditResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.InvestorAccount_Credit) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.InvestorAccountRequest_WithdrawResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.InvestorAccountRequest_Withdraw) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.InvestorAccountRequest_RejectResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.InvestorAccountRequest_Reject) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.InvestorAccountRequest_ApproveResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.InvestorAccountRequest_Approve) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.InvestorAccountRequest) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.InvestorAccount) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondTransferOffer_WithdrawResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondTransferOffer_Withdraw) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondTransferOffer_RejectResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondTransferOffer_Reject) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondTransferOffer_AcceptResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondTransferOffer_Accept) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondTransferOffer) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondHolding_TransferResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondHolding_Transfer) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondHolding_SplitResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondHolding_Split) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondHolding_RedeemResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondHolding_Redeem) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondHolding_PayCouponResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondHolding_PayCoupon) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondHolding_MergeResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondHolding_Merge) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Holding.BondHolding) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))

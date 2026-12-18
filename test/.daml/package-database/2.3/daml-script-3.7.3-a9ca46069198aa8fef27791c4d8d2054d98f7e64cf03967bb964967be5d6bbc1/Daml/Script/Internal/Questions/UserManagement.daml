@@ -1,0 +1,784 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.UserManagement (
+        type Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight(Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.CanActAs,
+                                                                                                                                                           Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.CanActAsAnyParty,
+                                                                                                                                                           Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.CanExecuteAs,
+                                                                                                                                                           Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.CanExecuteAsAnyParty,
+                                                                                                                                                           Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.CanReadAs,
+                                                                                                                                                           Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.CanReadAsAnyParty,
+                                                                                                                                                           Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.ParticipantAdmin),
+        type Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound(Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound,
+                                                                                                                                                                 userId),
+        type Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User(Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User,
+                                                                                                                                                 primaryParty,
+                                                                                                                                                 userId),
+        type Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId(Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId,
+                                                                                                                                                     unpack),
+        type Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists(Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists,
+                                                                                                                                                                           userId),
+        type Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId(Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId,
+                                                                                                                                                                   m),
+        Daml.Script.Internal.Questions.UserManagement.mkUserId,
+        Daml.Script.Internal.Questions.UserManagement.userIdToText,
+        type Daml.Script.Internal.Questions.UserManagement.ValidateUserId(Daml.Script.Internal.Questions.UserManagement.ValidateUserId,
+                                                                          name),
+        type Daml.Script.Internal.Questions.UserManagement.CreateUser(Daml.Script.Internal.Questions.UserManagement.CreateUser,
+                                                                      participant, rights, user),
+        type Daml.Script.Internal.Questions.UserManagement.GetUser(Daml.Script.Internal.Questions.UserManagement.GetUser,
+                                                                   participant, userId),
+        type Daml.Script.Internal.Questions.UserManagement.ListAllUsers(Daml.Script.Internal.Questions.UserManagement.ListAllUsers,
+                                                                        participant),
+        Daml.Script.Internal.Questions.UserManagement.submitUser',
+        Daml.Script.Internal.Questions.UserManagement.submitUserOn,
+        Daml.Script.Internal.Questions.UserManagement.submitUser,
+        Daml.Script.Internal.Questions.UserManagement.listUserRights',
+        Daml.Script.Internal.Questions.UserManagement.listUserRightsOn,
+        Daml.Script.Internal.Questions.UserManagement.listUserRights,
+        Daml.Script.Internal.Questions.UserManagement.deleteUser',
+        type Daml.Script.Internal.Questions.UserManagement.GrantUserRights(Daml.Script.Internal.Questions.UserManagement.GrantUserRights,
+                                                                           participant, rights,
+                                                                           userId),
+        Daml.Script.Internal.Questions.UserManagement.deleteUserOn,
+        Daml.Script.Internal.Questions.UserManagement.deleteUser,
+        Daml.Script.Internal.Questions.UserManagement.revokeUserRights',
+        Daml.Script.Internal.Questions.UserManagement.revokeUserRightsOn,
+        Daml.Script.Internal.Questions.UserManagement.revokeUserRights,
+        Daml.Script.Internal.Questions.UserManagement.grantUserRights',
+        Daml.Script.Internal.Questions.UserManagement.grantUserRightsOn,
+        Daml.Script.Internal.Questions.UserManagement.grantUserRights,
+        Daml.Script.Internal.Questions.UserManagement.listAllUsers',
+        Daml.Script.Internal.Questions.UserManagement.listAllUsersOn,
+        type Daml.Script.Internal.Questions.UserManagement.RevokeUserRights(Daml.Script.Internal.Questions.UserManagement.RevokeUserRights,
+                                                                            participant, rights,
+                                                                            userId),
+        Daml.Script.Internal.Questions.UserManagement.listAllUsers,
+        Daml.Script.Internal.Questions.UserManagement.getUser',
+        Daml.Script.Internal.Questions.UserManagement.getUserOn,
+        Daml.Script.Internal.Questions.UserManagement.getUser,
+        Daml.Script.Internal.Questions.UserManagement.createUser',
+        Daml.Script.Internal.Questions.UserManagement.createUserOn,
+        Daml.Script.Internal.Questions.UserManagement.createUser,
+        Daml.Script.Internal.Questions.UserManagement.validateUserId,
+        Daml.Script.Internal.Questions.UserManagement.checkUserNotFound,
+        Daml.Script.Internal.Questions.UserManagement.checkUserAlreadyExists,
+        type Daml.Script.Internal.Questions.UserManagement.DeleteUser(Daml.Script.Internal.Questions.UserManagement.DeleteUser,
+                                                                      participant, userId),
+        type Daml.Script.Internal.Questions.UserManagement.ListUserRights(Daml.Script.Internal.Questions.UserManagement.ListUserRights,
+                                                                          participant, userId)
+    ) where
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Fail
+    ()
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Fail
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView
+    ()
+import qualified CurrentSdk.DA.Internal.LF
+import qualified CurrentSdk.DA.Internal.Prelude
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude
+    ()
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Serializable.Instances
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Map
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Monoid
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.NonEmpty
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Set
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.TextMap
+    ()
+import Daml.Script.Internal.Free ()
+import qualified Daml.Script.Internal.LowLevel
+import Daml.Script.Internal.LowLevel ()
+import qualified Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script
+import Daml.Script.Internal.Questions.Commands ()
+import qualified Pkg_24dd4459a1e45b7951a16bf5b8df1c4440ecf7c93e4778e67dfc8b62c3bcf6e6.Daml.Script.Internal.Questions.Commands.Stable.Commands
+import Daml.Script.Internal.Questions.Exceptions ()
+import qualified Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName
+import Daml.Script.Internal.Questions.Submit ()
+import Daml.Script.Internal.Questions.Submit.Error.Compatibility ()
+import Daml.Script.Internal.Questions.TransactionTree ()
+import qualified Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId
+import qualified Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User
+import qualified Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists
+import qualified Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId
+import qualified Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound
+import qualified Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight
+import Daml.Script.Internal.Questions.Util ()
+import qualified CurrentSdk.Data.String
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes
+import qualified CurrentSdk.GHC.Err
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show
+import qualified CurrentSdk.GHC.Stack.Types
+import qualified CurrentSdk.GHC.Types
+data ListUserRights
+  = ListUserRights {userId :: Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId,
+                    participant :: (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text)}
+data DeleteUser
+  = DeleteUser {userId :: Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId,
+                participant :: (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text)}
+data RevokeUserRights
+  = RevokeUserRights {userId :: Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId,
+                      rights :: ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight),
+                      participant :: (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text)}
+data GrantUserRights
+  = GrantUserRights {userId :: Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId,
+                     rights :: ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight),
+                     participant :: (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text)}
+data ListAllUsers
+  = ListAllUsers {participant :: (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text)}
+data GetUser
+  = GetUser {userId :: Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId,
+             participant :: (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text)}
+data CreateUser
+  = CreateUser {user :: Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User,
+                rights :: ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight),
+                participant :: (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text)}
+data ValidateUserId
+  = ValidateUserId {name :: CurrentSdk.GHC.Types.Text}
+userIdToText ::
+  (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+   -> CurrentSdk.GHC.Types.Text)
+userIdToText _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+checkUserNotFound ::
+  (forall a.
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> ((Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script (CurrentSdk.DA.Internal.Prelude.Optional a))
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script a))))
+checkUserNotFound _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+checkUserAlreadyExists ::
+  (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+   -> ((Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script (CurrentSdk.DA.Internal.Prelude.Optional ()))
+       -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ())))
+checkUserAlreadyExists _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+mkUserId ::
+  (CurrentSdk.GHC.Types.Text
+   -> ((Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+       -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)))
+mkUserId _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+listUserRights' ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> ((CurrentSdk.DA.Internal.Prelude.Optional Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName)
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)))))
+listUserRights' _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+listUserRights ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))))
+listUserRights _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+listUserRightsOn ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)))))
+listUserRightsOn _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+submitUser' ::
+  (forall a.
+   ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+    (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+     -> ((CurrentSdk.DA.Internal.Prelude.Optional Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName)
+         -> ((Pkg_24dd4459a1e45b7951a16bf5b8df1c4440ecf7c93e4778e67dfc8b62c3bcf6e6.Daml.Script.Internal.Questions.Commands.Stable.Commands.Commands a)
+             -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script a))))))
+submitUser' _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+submitUser ::
+  (forall a.
+   ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+    (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+     -> ((Pkg_24dd4459a1e45b7951a16bf5b8df1c4440ecf7c93e4778e67dfc8b62c3bcf6e6.Daml.Script.Internal.Questions.Commands.Stable.Commands.Commands a)
+         -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script a)))))
+submitUser _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+submitUserOn ::
+  (forall a.
+   ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+    (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+     -> (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+         -> ((Pkg_24dd4459a1e45b7951a16bf5b8df1c4440ecf7c93e4778e67dfc8b62c3bcf6e6.Daml.Script.Internal.Questions.Commands.Stable.Commands.Commands a)
+             -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script a))))))
+submitUserOn _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+deleteUser' ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> ((CurrentSdk.DA.Internal.Prelude.Optional Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName)
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ()))))
+deleteUser' _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+deleteUser ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ())))
+deleteUser _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+deleteUserOn ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ()))))
+deleteUserOn _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+revokeUserRights' ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> (([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)
+        -> ((CurrentSdk.DA.Internal.Prelude.Optional Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName)
+            -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))))))
+revokeUserRights' _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+revokeUserRights ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> (([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)))))
+revokeUserRights _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+revokeUserRightsOn ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> (([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)
+        -> (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+            -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))))))
+revokeUserRightsOn _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+grantUserRights' ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> (([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)
+        -> ((CurrentSdk.DA.Internal.Prelude.Optional Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName)
+            -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))))))
+grantUserRights' _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+grantUserRights ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> (([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)))))
+grantUserRights _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+grantUserRightsOn ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> (([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)
+        -> (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+            -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))))))
+grantUserRightsOn _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+listAllUsers' ::
+  ((CurrentSdk.DA.Internal.Prelude.Optional Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName)
+   -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User)))
+listAllUsers' _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+listAllUsers ::
+  (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User))
+listAllUsers
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+listAllUsersOn ::
+  (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+   -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User)))
+listAllUsersOn _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+getUser' ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> ((CurrentSdk.DA.Internal.Prelude.Optional Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName)
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User))))
+getUser' _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+getUser ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User)))
+getUser _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+getUserOn ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId
+    -> (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User))))
+getUserOn _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+createUser' ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User
+    -> (([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)
+        -> ((CurrentSdk.DA.Internal.Prelude.Optional Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName)
+            -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ())))))
+createUser' _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+createUser ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User
+    -> (([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ()))))
+createUser _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+createUserOn ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User
+    -> (([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight)
+        -> (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+            -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ())))))
+createUserOn _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+validateUserId ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (CurrentSdk.GHC.Types.Text
+    -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)))
+validateUserId _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "userId" Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "userId" Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "userId" Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "userId" Daml.Script.Internal.Questions.UserManagement.RevokeUserRights Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "userId" Daml.Script.Internal.Questions.UserManagement.ListUserRights Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "userId" Daml.Script.Internal.Questions.UserManagement.GrantUserRights Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "userId" Daml.Script.Internal.Questions.UserManagement.GetUser Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "userId" Daml.Script.Internal.Questions.UserManagement.DeleteUser Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "user" Daml.Script.Internal.Questions.UserManagement.CreateUser Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "rights" Daml.Script.Internal.Questions.UserManagement.RevokeUserRights ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "rights" Daml.Script.Internal.Questions.UserManagement.GrantUserRights ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "rights" Daml.Script.Internal.Questions.UserManagement.CreateUser ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "primaryParty" Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Party))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "participant" Daml.Script.Internal.Questions.UserManagement.RevokeUserRights (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "participant" Daml.Script.Internal.Questions.UserManagement.ListUserRights (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "participant" Daml.Script.Internal.Questions.UserManagement.ListAllUsers (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "participant" Daml.Script.Internal.Questions.UserManagement.GrantUserRights (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "participant" Daml.Script.Internal.Questions.UserManagement.GetUser (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "participant" Daml.Script.Internal.Questions.UserManagement.DeleteUser (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "participant" Daml.Script.Internal.Questions.UserManagement.CreateUser (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "name" Daml.Script.Internal.Questions.UserManagement.ValidateUserId CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "m" Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.Ord Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId) where
+  compare _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (>) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (>=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  max _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  min _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.Ord Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User) where
+  compare _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (>) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (>=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  max _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  min _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.UserManagement.ValidateUserId (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text)) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.UserManagement.RevokeUserRights (CurrentSdk.DA.Internal.Prelude.Optional ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.UserManagement.ListUserRights (CurrentSdk.DA.Internal.Prelude.Optional ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.UserManagement.ListAllUsers ([] Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User)) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.UserManagement.GrantUserRights (CurrentSdk.DA.Internal.Prelude.Optional ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.UserManagement.GetUser (CurrentSdk.DA.Internal.Prelude.Optional Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User)) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.UserManagement.DeleteUser (CurrentSdk.DA.Internal.Prelude.Optional ())) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.UserManagement.CreateUser (CurrentSdk.DA.Internal.Prelude.Optional ())) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception.HasToAnyException Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound) where
+  toAnyException _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception.HasToAnyException Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists) where
+  toAnyException _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception.HasToAnyException Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId) where
+  toAnyException _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception.HasThrow Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound) where
+  throwPure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception.HasThrow Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists) where
+  throwPure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception.HasThrow Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId) where
+  throwPure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception.HasMessage Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound) where
+  message _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception.HasMessage Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists) where
+  message _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception.HasMessage Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId) where
+  message _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception.HasFromAnyException Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound) where
+  fromAnyException _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception.HasFromAnyException Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists) where
+  fromAnyException _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception.HasFromAnyException Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId) where
+  fromAnyException _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "userId" Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "userId" Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "userId" Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "userId" Daml.Script.Internal.Questions.UserManagement.RevokeUserRights Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "userId" Daml.Script.Internal.Questions.UserManagement.ListUserRights Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "userId" Daml.Script.Internal.Questions.UserManagement.GrantUserRights Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "userId" Daml.Script.Internal.Questions.UserManagement.GetUser Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "userId" Daml.Script.Internal.Questions.UserManagement.DeleteUser Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "user" Daml.Script.Internal.Questions.UserManagement.CreateUser Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "rights" Daml.Script.Internal.Questions.UserManagement.RevokeUserRights ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "rights" Daml.Script.Internal.Questions.UserManagement.GrantUserRights ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "rights" Daml.Script.Internal.Questions.UserManagement.CreateUser ([] Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "primaryParty" Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Party))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "participant" Daml.Script.Internal.Questions.UserManagement.RevokeUserRights (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "participant" Daml.Script.Internal.Questions.UserManagement.ListUserRights (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "participant" Daml.Script.Internal.Questions.UserManagement.ListAllUsers (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "participant" Daml.Script.Internal.Questions.UserManagement.GrantUserRights (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "participant" Daml.Script.Internal.Questions.UserManagement.GetUser (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "participant" Daml.Script.Internal.Questions.UserManagement.DeleteUser (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "participant" Daml.Script.Internal.Questions.UserManagement.CreateUser (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "name" Daml.Script.Internal.Questions.UserManagement.ValidateUserId CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "message" Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "message" Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "message" Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "m" Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.Eq Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.Eq Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.Eq Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.Eq Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.Eq Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.Eq Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))

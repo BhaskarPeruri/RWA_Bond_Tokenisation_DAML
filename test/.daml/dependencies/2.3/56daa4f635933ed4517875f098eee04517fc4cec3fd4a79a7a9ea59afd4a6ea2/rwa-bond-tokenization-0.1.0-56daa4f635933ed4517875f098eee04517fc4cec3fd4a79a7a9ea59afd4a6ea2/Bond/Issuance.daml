@@ -1,0 +1,62 @@
+-- | Minting: the issuer requests new units and the registrar issues them.
+module Bond.Issuance where
+
+import Bond.Holding
+import Bond.Instrument
+import Bond.Types
+
+-- | The issuer's request to issue `amount` new units to `beneficiary`,
+-- for example after a primary-market sale.
+template MintRequest
+  with
+    issuer : Party
+    instrumentId : InstrumentId
+    beneficiary : Party
+    amount : Decimal
+    reference : Text
+      -- ^ The issuer's reference for the issuance, e.g. an allotment id.
+  where
+    signatory issuer
+    observer instrumentId.admin
+    ensure amount > 0.0 && reference /= ""
+
+    -- The registrar issues the units. New units are marked as already paid for
+    -- coupons that fell due before the mint, so the buyer cannot claim them.
+    choice MintRequest_Approve : MintRequest_ApproveResult
+      with
+        instrumentCid : ContractId BondInstrument
+        beneficiaryAccountCid : ContractId InvestorAccount
+      controller instrumentId.admin
+      do
+        instrument <- fetchActiveInstrument instrumentId instrumentCid
+        require "the requester is the instrument's issuer" (instrument.issuer == issuer)
+        requireActiveAccount instrumentId.admin beneficiary beneficiaryAccountCid
+        now <- getTime
+        credit <- exercise beneficiaryAccountCid InvestorAccount_Credit with
+          instrumentId
+          amount
+          couponsPaidThrough = couponsDueBy instrument.terms now
+        pure MintRequest_ApproveResult with holdingCid = credit.holdingCid
+
+    choice MintRequest_Reject : MintRequest_RejectResult
+      with
+        reason : Text
+      controller instrumentId.admin
+      do pure MintRequest_RejectResult with reason
+
+    choice MintRequest_Cancel : MintRequest_CancelResult
+      controller issuer
+      do pure MintRequest_CancelResult
+
+data MintRequest_ApproveResult = MintRequest_ApproveResult
+  with
+    holdingCid : ContractId BondHolding
+  deriving (Eq, Show)
+
+data MintRequest_RejectResult = MintRequest_RejectResult
+  with
+    reason : Text
+  deriving (Eq, Show)
+
+data MintRequest_CancelResult = MintRequest_CancelResult {}
+  deriving (Eq, Show)

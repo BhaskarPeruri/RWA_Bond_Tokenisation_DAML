@@ -1,0 +1,20 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.Commands.Stable.Commands (
+        module Daml.Script.Internal.Questions.Commands.Stable.Commands
+    ) where
+import qualified Pkg_f0a0d0ec8e2d5351832c21bc687005cb13565b807aea3a0f9f7231672ee99bb1.Daml.Script.Internal.Questions.Commands.Stable.CommandResult
+import qualified Pkg_e4044fa4ddc703dda421c2bc1521d4c7504a0f162a71b3ca753abd03740e5928.Daml.Script.Internal.Questions.Commands.Stable.CommandWithMeta
+import qualified CurrentSdk.GHC.Types
+data Commands a
+  = Commands {commands :: ([] Pkg_e4044fa4ddc703dda421c2bc1521d4c7504a0f162a71b3ca753abd03740e5928.Daml.Script.Internal.Questions.Commands.Stable.CommandWithMeta.CommandWithMeta),
+              continue :: (([] Pkg_f0a0d0ec8e2d5351832c21bc687005cb13565b807aea3a0f9f7231672ee99bb1.Daml.Script.Internal.Questions.Commands.Stable.CommandResult.CommandResult)
+                           -> a)}

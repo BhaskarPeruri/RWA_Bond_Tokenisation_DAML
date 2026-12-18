@@ -1,0 +1,27 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.Commands.Stable.Command (
+        module Daml.Script.Internal.Questions.Commands.Stable.Command
+    ) where
+import qualified CurrentSdk.DA.Internal.Any
+import qualified CurrentSdk.DA.Internal.LF
+import qualified Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey
+import qualified CurrentSdk.GHC.Types
+data Command
+  = Create {argC :: CurrentSdk.DA.Internal.Any.AnyTemplate} |
+    Exercise {tplId :: CurrentSdk.DA.Internal.Any.TemplateTypeRep,
+              cId :: (CurrentSdk.DA.Internal.LF.ContractId ()),
+              argE :: CurrentSdk.DA.Internal.Any.AnyChoice} |
+    ExerciseByKey {tplId :: CurrentSdk.DA.Internal.Any.TemplateTypeRep,
+                   keyE :: Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey.AnyContractKey,
+                   argE :: CurrentSdk.DA.Internal.Any.AnyChoice} |
+    CreateAndExercise {tplArgCE :: CurrentSdk.DA.Internal.Any.AnyTemplate,
+                       choiceArgCE :: CurrentSdk.DA.Internal.Any.AnyChoice}

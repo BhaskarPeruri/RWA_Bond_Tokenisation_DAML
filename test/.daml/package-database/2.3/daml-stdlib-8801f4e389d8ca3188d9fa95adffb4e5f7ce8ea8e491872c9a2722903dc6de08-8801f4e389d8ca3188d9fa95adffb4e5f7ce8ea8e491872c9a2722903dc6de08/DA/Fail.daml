@@ -1,0 +1,36 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module DA.Fail (
+        module DA.Fail
+    ) where
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Fail
+    ()
+import DA.Internal.Exception ()
+import DA.Internal.Fail ()
+import qualified CurrentSdk.DA.Internal.Fail.Types
+import DA.Internal.Interface.AnyView ()
+import DA.Internal.Prelude ()
+import DA.Internal.Serializable.Instances ()
+import DA.Internal.Template.Functions ()
+import DA.Monoid ()
+import DA.TextMap ()
+import qualified CurrentSdk.Data.String
+import qualified CurrentSdk.GHC.Err
+invalidArgument ::
+  CurrentSdk.DA.Internal.Fail.Types.FailureCategory
+invalidArgument
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+failedPrecondition ::
+  CurrentSdk.DA.Internal.Fail.Types.FailureCategory
+failedPrecondition
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))

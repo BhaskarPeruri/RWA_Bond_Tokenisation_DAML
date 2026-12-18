@@ -1,0 +1,24 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex (
+        module Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex
+    ) where
+import qualified CurrentSdk.DA.Internal.Any
+import qualified Pkg_95ed8d6ea18dcf05fb1da27873f6d6f3ba88320a4fca2817f84b1422f5eba629.Daml.Script.Internal.Questions.TransactionTree.Stable.CreatedIndexPayload
+import qualified CurrentSdk.GHC.Types
+data TreeIndex t
+  = CreatedIndex (Pkg_95ed8d6ea18dcf05fb1da27873f6d6f3ba88320a4fca2817f84b1422f5eba629.Daml.Script.Internal.Questions.TransactionTree.Stable.CreatedIndexPayload.CreatedIndexPayload t) |
+    ExercisedIndex (Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.ExercisedIndexPayload t)
+data ExercisedIndexPayload t
+  = ExercisedIndexPayload {templateId :: CurrentSdk.DA.Internal.Any.TemplateTypeRep,
+                           choice :: CurrentSdk.GHC.Types.Text,
+                           offset :: CurrentSdk.GHC.Types.Int,
+                           child :: (Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex t)}

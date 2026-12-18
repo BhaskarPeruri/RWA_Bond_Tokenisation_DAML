@@ -1,0 +1,237 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.TransactionTree (
+        type Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex(Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.CreatedIndex,
+                                                                                                                                                            Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.ExercisedIndex),
+        type Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.ExercisedIndexPayload(Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.ExercisedIndexPayload,
+                                                                                                                                                                        child,
+                                                                                                                                                                        choice,
+                                                                                                                                                                        offset,
+                                                                                                                                                                        templateId),
+        type Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised(Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised,
+                                                                                                                                                            argument,
+                                                                                                                                                            childEvents,
+                                                                                                                                                            choice,
+                                                                                                                                                            contractId),
+        type Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.TreeEvent(Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.CreatedEvent,
+                                                                                                                                                            Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.ExercisedEvent),
+        type Pkg_18acba1437fd85295a684d0b198a788532b6e7949e9bdf26b846c7b8bf3df0f3.Daml.Script.Internal.Questions.TransactionTree.Stable.TransactionTree.TransactionTree(Pkg_18acba1437fd85295a684d0b198a788532b6e7949e9bdf26b846c7b8bf3df0f3.Daml.Script.Internal.Questions.TransactionTree.Stable.TransactionTree.TransactionTree,
+                                                                                                                                                                        rootEvents),
+        type Pkg_95ed8d6ea18dcf05fb1da27873f6d6f3ba88320a4fca2817f84b1422f5eba629.Daml.Script.Internal.Questions.TransactionTree.Stable.CreatedIndexPayload.CreatedIndexPayload(Pkg_95ed8d6ea18dcf05fb1da27873f6d6f3ba88320a4fca2817f84b1422f5eba629.Daml.Script.Internal.Questions.TransactionTree.Stable.CreatedIndexPayload.CreatedIndexPayload,
+                                                                                                                                                                                offset,
+                                                                                                                                                                                templateId),
+        type Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created.Created(Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created.Created,
+                                                                                                                                                        argument,
+                                                                                                                                                        contractId),
+        Daml.Script.Internal.Questions.TransactionTree.exercisedN,
+        Daml.Script.Internal.Questions.TransactionTree.exercised,
+        Daml.Script.Internal.Questions.TransactionTree.createdN,
+        Daml.Script.Internal.Questions.TransactionTree.created,
+        Daml.Script.Internal.Questions.TransactionTree.fromTreeGo,
+        Daml.Script.Internal.Questions.TransactionTree.fromTree
+    ) where
+import qualified CurrentSdk.DA.Internal.Any
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Fail
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView
+    ()
+import qualified CurrentSdk.DA.Internal.LF
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude
+    ()
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Serializable.Instances
+    ()
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+    ()
+import qualified Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created
+import qualified Pkg_95ed8d6ea18dcf05fb1da27873f6d6f3ba88320a4fca2817f84b1422f5eba629.Daml.Script.Internal.Questions.TransactionTree.Stable.CreatedIndexPayload
+import qualified Pkg_18acba1437fd85295a684d0b198a788532b6e7949e9bdf26b846c7b8bf3df0f3.Daml.Script.Internal.Questions.TransactionTree.Stable.TransactionTree
+import qualified Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent
+import qualified Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex
+import Daml.Script.Internal.Questions.Util ()
+import qualified Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId
+import qualified CurrentSdk.Data.String
+import qualified CurrentSdk.GHC.Err
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show
+import qualified CurrentSdk.GHC.Types
+fromTreeGo ::
+  (forall t.
+   ((T__DataDependencies__a9ca46069198aa8fef27791c4d8d2054d98f7e64cf03967bb964967be5d6bbc1__Daml_Script_Internal_Questions_TransactionTree__1 t) =>
+    ((Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex t)
+     -> (([] Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.TreeEvent)
+         -> (CurrentSdk.DA.Internal.LF.ContractId t)))))
+fromTreeGo _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+fromTree ::
+  (forall t.
+   ((T__DataDependencies__a9ca46069198aa8fef27791c4d8d2054d98f7e64cf03967bb964967be5d6bbc1__Daml_Script_Internal_Questions_TransactionTree__2 t) =>
+    (Pkg_18acba1437fd85295a684d0b198a788532b6e7949e9bdf26b846c7b8bf3df0f3.Daml.Script.Internal.Questions.TransactionTree.Stable.TransactionTree.TransactionTree
+     -> ((Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex t)
+         -> (CurrentSdk.DA.Internal.LF.ContractId t)))))
+fromTree _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+exercisedN ::
+  (forall t.
+   (forall t'.
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t) =>
+     (CurrentSdk.GHC.Types.Text
+      -> (CurrentSdk.GHC.Types.Int
+          -> ((Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex t')
+              -> (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex t')))))))
+exercisedN _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+exercised ::
+  (forall t.
+   (forall t'.
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t) =>
+     (CurrentSdk.GHC.Types.Text
+      -> ((Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex t')
+          -> (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex t'))))))
+exercised _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+createdN ::
+  (forall t.
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t) =>
+    (CurrentSdk.GHC.Types.Int
+     -> (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex t))))
+createdN _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+created ::
+  (forall t.
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t) =>
+    (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex t)))
+created
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.TreeEvent) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_18acba1437fd85295a684d0b198a788532b6e7949e9bdf26b846c7b8bf3df0f3.Daml.Script.Internal.Questions.TransactionTree.Stable.TransactionTree.TransactionTree) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created.Created) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (forall t.
+          () =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "templateId" (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.ExercisedIndexPayload t) CurrentSdk.DA.Internal.Any.TemplateTypeRep)
+instance (forall t.
+          () =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "templateId" (Pkg_95ed8d6ea18dcf05fb1da27873f6d6f3ba88320a4fca2817f84b1422f5eba629.Daml.Script.Internal.Questions.TransactionTree.Stable.CreatedIndexPayload.CreatedIndexPayload t) CurrentSdk.DA.Internal.Any.TemplateTypeRep)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "rootEvents" Pkg_18acba1437fd85295a684d0b198a788532b6e7949e9bdf26b846c7b8bf3df0f3.Daml.Script.Internal.Questions.TransactionTree.Stable.TransactionTree.TransactionTree ([] Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.TreeEvent))
+instance (forall t.
+          () =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "offset" (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.ExercisedIndexPayload t) CurrentSdk.GHC.Types.Int)
+instance (forall t.
+          () =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "offset" (Pkg_95ed8d6ea18dcf05fb1da27873f6d6f3ba88320a4fca2817f84b1422f5eba629.Daml.Script.Internal.Questions.TransactionTree.Stable.CreatedIndexPayload.CreatedIndexPayload t) CurrentSdk.GHC.Types.Int)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "contractId" Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "contractId" Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created.Created Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "choice" Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised CurrentSdk.GHC.Types.Text)
+instance (forall t.
+          () =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "choice" (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.ExercisedIndexPayload t) CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "childEvents" Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised ([] Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.TreeEvent))
+instance (forall t.
+          () =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "child" (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.ExercisedIndexPayload t) (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex t))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "argument" Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised CurrentSdk.DA.Internal.Any.AnyChoice)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "argument" Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created.Created CurrentSdk.DA.Internal.Any.AnyTemplate)
+instance (forall t.
+          () =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "templateId" (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.ExercisedIndexPayload t) CurrentSdk.DA.Internal.Any.TemplateTypeRep)
+instance (forall t.
+          () =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "templateId" (Pkg_95ed8d6ea18dcf05fb1da27873f6d6f3ba88320a4fca2817f84b1422f5eba629.Daml.Script.Internal.Questions.TransactionTree.Stable.CreatedIndexPayload.CreatedIndexPayload t) CurrentSdk.DA.Internal.Any.TemplateTypeRep)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "rootEvents" Pkg_18acba1437fd85295a684d0b198a788532b6e7949e9bdf26b846c7b8bf3df0f3.Daml.Script.Internal.Questions.TransactionTree.Stable.TransactionTree.TransactionTree ([] Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.TreeEvent))
+instance (forall t.
+          () =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "offset" (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.ExercisedIndexPayload t) CurrentSdk.GHC.Types.Int)
+instance (forall t.
+          () =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "offset" (Pkg_95ed8d6ea18dcf05fb1da27873f6d6f3ba88320a4fca2817f84b1422f5eba629.Daml.Script.Internal.Questions.TransactionTree.Stable.CreatedIndexPayload.CreatedIndexPayload t) CurrentSdk.GHC.Types.Int)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "contractId" Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "contractId" Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created.Created Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "choice" Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised CurrentSdk.GHC.Types.Text)
+instance (forall t.
+          () =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "choice" (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.ExercisedIndexPayload t) CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "childEvents" Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised ([] Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.TreeEvent))
+instance (forall t.
+          () =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "child" (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.ExercisedIndexPayload t) (Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex t))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "argument" Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised CurrentSdk.DA.Internal.Any.AnyChoice)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "argument" Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created.Created CurrentSdk.DA.Internal.Any.AnyTemplate)
+type T__DataDependencies__a9ca46069198aa8fef27791c4d8d2054d98f7e64cf03967bb964967be5d6bbc1__Daml_Script_Internal_Questions_TransactionTree__2 t =
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasToAnyTemplate t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasFromAnyTemplate t))
+type T__DataDependencies__a9ca46069198aa8fef27791c4d8d2054d98f7e64cf03967bb964967be5d6bbc1__Daml_Script_Internal_Questions_TransactionTree__1 t =
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasToAnyTemplate t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasFromAnyTemplate t))

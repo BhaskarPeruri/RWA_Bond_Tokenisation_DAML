@@ -1,0 +1,44 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module DA.Internal.Interface.AnyView (
+        module DA.Internal.Interface.AnyView,
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView.HasFromAnyView(..)
+    ) where
+import qualified CurrentSdk.DA.Internal.Any
+import DA.Internal.Exception ()
+import DA.Internal.Fail ()
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView
+    ()
+import qualified CurrentSdk.DA.Internal.Interface.AnyView.Types
+import qualified CurrentSdk.DA.Internal.Prelude
+import DA.Internal.Prelude ()
+import DA.Internal.Serializable.Instances ()
+import qualified DA.Internal.Template.Functions
+import DA.Internal.Template.Functions ()
+import qualified CurrentSdk.Data.String
+import qualified CurrentSdk.GHC.Err
+fromTemplateTypeRep ::
+  (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+   -> CurrentSdk.DA.Internal.Interface.AnyView.Types.InterfaceTypeRep)
+fromTemplateTypeRep _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+fromAnyView ::
+  (forall i.
+   (forall v.
+    ((DA.Internal.Template.Functions.HasTemplateTypeRep i) =>
+     ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView.HasFromAnyView i v) =>
+      (CurrentSdk.DA.Internal.Interface.AnyView.Types.AnyView
+       -> (CurrentSdk.DA.Internal.Prelude.Optional v))))))
+fromAnyView _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))

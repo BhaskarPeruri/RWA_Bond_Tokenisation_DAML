@@ -1,0 +1,44 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module DA.Action.State (
+        module DA.Action.State,
+        type DA.Action.State.Class.ActionState(DA.Action.State.Class.get,
+                                               DA.Action.State.Class.put,
+                                               DA.Action.State.Class.modify),
+        type CurrentSdk.DA.Action.State.Type.State(CurrentSdk.DA.Action.State.Type.State,
+                                                   runState)
+    ) where
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Action.State
+    ()
+import qualified DA.Action.State.Class
+import qualified CurrentSdk.DA.Action.State.Type
+import DA.Internal.Exception ()
+import DA.Internal.Fail ()
+import DA.Internal.Interface.AnyView ()
+import DA.Internal.Prelude ()
+import DA.Internal.Serializable.Instances ()
+import DA.Internal.Template.Functions ()
+import qualified CurrentSdk.Data.String
+import qualified CurrentSdk.GHC.Err
+execState ::
+  (forall s.
+   (forall a.
+    (((CurrentSdk.DA.Action.State.Type.State s) a) -> (s -> s))))
+execState _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+evalState ::
+  (forall s.
+   (forall a.
+    (((CurrentSdk.DA.Action.State.Type.State s) a) -> (s -> a))))
+evalState _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))

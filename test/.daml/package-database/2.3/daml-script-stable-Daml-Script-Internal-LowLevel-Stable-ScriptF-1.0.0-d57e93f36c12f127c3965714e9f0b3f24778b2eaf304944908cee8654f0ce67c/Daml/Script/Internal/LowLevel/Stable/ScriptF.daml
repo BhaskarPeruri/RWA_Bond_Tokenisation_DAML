@@ -1,0 +1,18 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.LowLevel.Stable.ScriptF (
+        module Daml.Script.Internal.LowLevel.Stable.ScriptF
+    ) where
+import qualified Pkg_c99682a6b89e76722a5e74d62d1f70e6a6b2511c4509a5e7a98630562a0af31e.Daml.Script.Internal.LowLevel.Stable.LedgerValue
+import qualified Pkg_43df8099826404ed7d48fde63279adb9f6303c0945e88488aa8ecb63c02c607b.Daml.Script.Internal.LowLevel.Stable.Question
+import qualified CurrentSdk.GHC.Types
+data ScriptF a
+  = ScriptF {unpack :: (((Pkg_43df8099826404ed7d48fde63279adb9f6303c0945e88488aa8ecb63c02c607b.Daml.Script.Internal.LowLevel.Stable.Question.Question Pkg_c99682a6b89e76722a5e74d62d1f70e6a6b2511c4509a5e7a98630562a0af31e.Daml.Script.Internal.LowLevel.Stable.LedgerValue.LedgerValue) Pkg_c99682a6b89e76722a5e74d62d1f70e6a6b2511c4509a5e7a98630562a0af31e.Daml.Script.Internal.LowLevel.Stable.LedgerValue.LedgerValue) a)}

@@ -1,0 +1,25 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent (
+        module Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent
+    ) where
+import qualified CurrentSdk.DA.Internal.Any
+import qualified Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created
+import qualified Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId
+import qualified CurrentSdk.GHC.Types
+data TreeEvent
+  = CreatedEvent Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created.Created |
+    ExercisedEvent Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised
+data Exercised
+  = Exercised {contractId :: Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId,
+               choice :: CurrentSdk.GHC.Types.Text,
+               argument :: CurrentSdk.DA.Internal.Any.AnyChoice,
+               childEvents :: ([] Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.TreeEvent)}

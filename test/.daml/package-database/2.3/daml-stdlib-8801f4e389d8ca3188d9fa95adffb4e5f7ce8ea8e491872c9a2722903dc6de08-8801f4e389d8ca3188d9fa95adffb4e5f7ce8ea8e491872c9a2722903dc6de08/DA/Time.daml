@@ -1,0 +1,108 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module DA.Time (
+        module DA.Time
+    ) where
+import DA.Internal.Exception ()
+import DA.Internal.Fail ()
+import qualified CurrentSdk.DA.Internal.LF
+import DA.Internal.Prelude ()
+import DA.Internal.Serializable.Instances ()
+import DA.Internal.Template.Functions ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Time
+    ()
+import qualified CurrentSdk.DA.Time.Types
+import qualified CurrentSdk.Data.String
+import qualified CurrentSdk.GHC.Err
+import qualified CurrentSdk.GHC.Types
+isLedgerTimeLT ::
+  (CurrentSdk.DA.Internal.LF.Time
+   -> (CurrentSdk.DA.Internal.LF.Update CurrentSdk.GHC.Types.Bool))
+isLedgerTimeLT _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+isLedgerTimeGE ::
+  (CurrentSdk.DA.Internal.LF.Time
+   -> (CurrentSdk.DA.Internal.LF.Update CurrentSdk.GHC.Types.Bool))
+isLedgerTimeGE _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+convertRelTimeToMicroseconds ::
+  (CurrentSdk.DA.Time.Types.RelTime -> CurrentSdk.GHC.Types.Int)
+convertRelTimeToMicroseconds _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+wholeDays ::
+  (CurrentSdk.DA.Time.Types.RelTime -> CurrentSdk.GHC.Types.Int)
+wholeDays _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+convertMicrosecondsToRelTime ::
+  (CurrentSdk.GHC.Types.Int -> CurrentSdk.DA.Time.Types.RelTime)
+convertMicrosecondsToRelTime _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+microseconds ::
+  (CurrentSdk.GHC.Types.Int -> CurrentSdk.DA.Time.Types.RelTime)
+microseconds _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+milliseconds ::
+  (CurrentSdk.GHC.Types.Int -> CurrentSdk.DA.Time.Types.RelTime)
+milliseconds _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+seconds ::
+  (CurrentSdk.GHC.Types.Int -> CurrentSdk.DA.Time.Types.RelTime)
+seconds _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+minutes ::
+  (CurrentSdk.GHC.Types.Int -> CurrentSdk.DA.Time.Types.RelTime)
+minutes _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+hours ::
+  (CurrentSdk.GHC.Types.Int -> CurrentSdk.DA.Time.Types.RelTime)
+hours _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+days ::
+  (CurrentSdk.GHC.Types.Int -> CurrentSdk.DA.Time.Types.RelTime)
+days _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+subTime ::
+  (CurrentSdk.DA.Internal.LF.Time
+   -> (CurrentSdk.DA.Internal.LF.Time
+       -> CurrentSdk.DA.Time.Types.RelTime))
+subTime _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+addRelTime ::
+  (CurrentSdk.DA.Internal.LF.Time
+   -> (CurrentSdk.DA.Time.Types.RelTime
+       -> CurrentSdk.DA.Internal.LF.Time))
+addRelTime _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+isLedgerTimeLE ::
+  (CurrentSdk.DA.Internal.LF.Time
+   -> (CurrentSdk.DA.Internal.LF.Update CurrentSdk.GHC.Types.Bool))
+isLedgerTimeLE _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+isLedgerTimeGT ::
+  (CurrentSdk.DA.Internal.LF.Time
+   -> (CurrentSdk.DA.Internal.LF.Update CurrentSdk.GHC.Types.Bool))
+isLedgerTimeGT _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))

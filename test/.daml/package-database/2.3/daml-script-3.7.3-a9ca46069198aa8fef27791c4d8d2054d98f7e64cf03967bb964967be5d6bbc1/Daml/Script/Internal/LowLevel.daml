@@ -1,0 +1,237 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.LowLevel (
+        type Pkg_c99682a6b89e76722a5e74d62d1f70e6a6b2511c4509a5e7a98630562a0af31e.Daml.Script.Internal.LowLevel.Stable.LedgerValue.LedgerValue(),
+        type Pkg_43df8099826404ed7d48fde63279adb9f6303c0945e88488aa8ecb63c02c607b.Daml.Script.Internal.LowLevel.Stable.Question.Question(Pkg_43df8099826404ed7d48fde63279adb9f6303c0945e88488aa8ecb63c02c607b.Daml.Script.Internal.LowLevel.Stable.Question.Question,
+                                                                                                                                         commandName,
+                                                                                                                                         commandVersion,
+                                                                                                                                         continue,
+                                                                                                                                         locations,
+                                                                                                                                         payload),
+        type Pkg_d57e93f36c12f127c3965714e9f0b3f24778b2eaf304944908cee8654f0ce67c.Daml.Script.Internal.LowLevel.Stable.ScriptF.ScriptF(Pkg_d57e93f36c12f127c3965714e9f0b3f24778b2eaf304944908cee8654f0ce67c.Daml.Script.Internal.LowLevel.Stable.ScriptF.ScriptF,
+                                                                                                                                       unpack),
+        type Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script(Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script,
+                                                                                                                                     dummy,
+                                                                                                                                     runScript),
+        Daml.Script.Internal.LowLevel.anyExceptionToAny,
+        Daml.Script.Internal.LowLevel.anyToAnyException,
+        Daml.Script.Internal.LowLevel.toLedgerValue,
+        Daml.Script.Internal.LowLevel.fromLedgerValue,
+        Daml.Script.Internal.LowLevel.script,
+        Daml.Script.Internal.LowLevel.lift,
+        Daml.Script.Internal.LowLevel.getExposedCallStack,
+        pattern Daml.Script.Internal.LowLevel.CastledgerValue,
+        type Daml.Script.Internal.LowLevel.IsQuestion(Daml.Script.Internal.LowLevel.command,
+                                                      Daml.Script.Internal.LowLevel.version,
+                                                      Daml.Script.Internal.LowLevel.makeQuestion)
+    ) where
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Fail
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView
+    ()
+import qualified CurrentSdk.DA.Internal.LF
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.LF
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Serializable.Instances
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+    ()
+import qualified CurrentSdk.DA.Stack.Types
+import Daml.Script.Internal.Free ()
+import qualified Pkg_eb3978f27d6df6fa8be1268d0e5826d433f2be11d18fc9b971e8ea2810c6f5c3.Daml.Script.Internal.Free.Stable.Free
+import qualified Pkg_c99682a6b89e76722a5e74d62d1f70e6a6b2511c4509a5e7a98630562a0af31e.Daml.Script.Internal.LowLevel.Stable.LedgerValue
+import qualified Pkg_43df8099826404ed7d48fde63279adb9f6303c0945e88488aa8ecb63c02c607b.Daml.Script.Internal.LowLevel.Stable.Question
+import qualified Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script
+import qualified Pkg_d57e93f36c12f127c3965714e9f0b3f24778b2eaf304944908cee8654f0ce67c.Daml.Script.Internal.LowLevel.Stable.ScriptF
+import qualified CurrentSdk.Data.String
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Base
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes
+import qualified CurrentSdk.GHC.Err
+import qualified CurrentSdk.GHC.Stack.Types
+import qualified CurrentSdk.GHC.Types
+class IsQuestion req res where
+  command :: CurrentSdk.GHC.Types.Text
+  version :: CurrentSdk.GHC.Types.Int
+  makeQuestion ::
+    ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+     (req
+      -> (((Pkg_43df8099826404ed7d48fde63279adb9f6303c0945e88488aa8ecb63c02c607b.Daml.Script.Internal.LowLevel.Stable.Question.Question req) res) res)))
+  default version :: CurrentSdk.GHC.Types.Int
+  default makeQuestion ::
+            ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+             (req
+              -> (((Pkg_43df8099826404ed7d48fde63279adb9f6303c0945e88488aa8ecb63c02c607b.Daml.Script.Internal.LowLevel.Stable.Question.Question req) res) res)))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+script ::
+  (forall a.
+   ((Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script a)
+    -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script a)))
+script _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+isInternalSrcLoc ::
+  (CurrentSdk.DA.Stack.Types.SrcLoc -> CurrentSdk.GHC.Types.Bool)
+isInternalSrcLoc _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+dropInternalFrames ::
+  (([] (((,) CurrentSdk.GHC.Types.Text) CurrentSdk.DA.Stack.Types.SrcLoc))
+   -> ([] (((,) CurrentSdk.GHC.Types.Text) CurrentSdk.DA.Stack.Types.SrcLoc)))
+dropInternalFrames _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+getExposedCallStack ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   ([] (((,) CurrentSdk.GHC.Types.Text) CurrentSdk.DA.Stack.Types.SrcLoc)))
+getExposedCallStack
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+dangerousCast :: (forall a. (forall b. (a -> b)))
+dangerousCast _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+fromLedgerValue ::
+  (forall a.
+   (Pkg_c99682a6b89e76722a5e74d62d1f70e6a6b2511c4509a5e7a98630562a0af31e.Daml.Script.Internal.LowLevel.Stable.LedgerValue.LedgerValue
+    -> a))
+fromLedgerValue _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+toLedgerValue ::
+  (forall a.
+   (a
+    -> Pkg_c99682a6b89e76722a5e74d62d1f70e6a6b2511c4509a5e7a98630562a0af31e.Daml.Script.Internal.LowLevel.Stable.LedgerValue.LedgerValue))
+toLedgerValue _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+castQuestion ::
+  (forall req.
+   (forall res.
+    (forall a.
+     ((((Pkg_43df8099826404ed7d48fde63279adb9f6303c0945e88488aa8ecb63c02c607b.Daml.Script.Internal.LowLevel.Stable.Question.Question req) res) a)
+      -> (((Pkg_43df8099826404ed7d48fde63279adb9f6303c0945e88488aa8ecb63c02c607b.Daml.Script.Internal.LowLevel.Stable.Question.Question Pkg_c99682a6b89e76722a5e74d62d1f70e6a6b2511c4509a5e7a98630562a0af31e.Daml.Script.Internal.LowLevel.Stable.LedgerValue.LedgerValue) Pkg_c99682a6b89e76722a5e74d62d1f70e6a6b2511c4509a5e7a98630562a0af31e.Daml.Script.Internal.LowLevel.Stable.LedgerValue.LedgerValue) a)))))
+castQuestion _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+makeScriptF ::
+  (forall req.
+   (forall res.
+    ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+     ((Daml.Script.Internal.LowLevel.IsQuestion req res) =>
+      (req
+       -> (Pkg_d57e93f36c12f127c3965714e9f0b3f24778b2eaf304944908cee8654f0ce67c.Daml.Script.Internal.LowLevel.Stable.ScriptF.ScriptF res))))))
+makeScriptF _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+anyToAnyException ::
+  (CurrentSdk.DA.Internal.LF.Any
+   -> CurrentSdk.DA.Internal.LF.AnyException)
+anyToAnyException _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+anyExceptionToAny ::
+  (CurrentSdk.DA.Internal.LF.AnyException
+   -> CurrentSdk.DA.Internal.LF.Any)
+anyExceptionToAny _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+liftScript ::
+  (forall a.
+   (((Pkg_eb3978f27d6df6fa8be1268d0e5826d433f2be11d18fc9b971e8ea2810c6f5c3.Daml.Script.Internal.Free.Stable.Free.Free Pkg_d57e93f36c12f127c3965714e9f0b3f24778b2eaf304944908cee8654f0ce67c.Daml.Script.Internal.LowLevel.Stable.ScriptF.ScriptF) a)
+    -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script a)))
+liftScript _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+lift ::
+  (forall req.
+   (forall res.
+    ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+     ((Daml.Script.Internal.LowLevel.IsQuestion req res) =>
+      (req
+       -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script res))))))
+lift _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+pattern CastledgerValue ::
+          (forall a.
+           (a
+            -> Pkg_c99682a6b89e76722a5e74d62d1f70e6a6b2511c4509a5e7a98630562a0af31e.Daml.Script.Internal.LowLevel.Stable.LedgerValue.LedgerValue))
+pattern CastledgerValue a <- ((CurrentSdk.GHC.Err.error
+                                 (CurrentSdk.Data.String.fromString "patsyn bind")) -> (a)) where
+                            CastledgerValue _
+                              = (CurrentSdk.GHC.Err.error
+                                   (CurrentSdk.Data.String.fromString "patsyn bind"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Base.Functor Pkg_d57e93f36c12f127c3965714e9f0b3f24778b2eaf304944908cee8654f0ce67c.Daml.Script.Internal.LowLevel.Stable.ScriptF.ScriptF) where
+  fmap _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<$) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Base.Functor Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script) where
+  fmap _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<$) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (forall req res.
+          () =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Base.Functor ((Pkg_43df8099826404ed7d48fde63279adb9f6303c0945e88488aa8ecb63c02c607b.Daml.Script.Internal.LowLevel.Stable.Question.Question req) res)) where
+  fmap _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<$) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.LF.CanAbort Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script) where
+  abort _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude.Applicative Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script) where
+  pure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<*>) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  liftA2 _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (*>) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<*) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude.Action Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script) where
+  (>>=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude.ActionFail Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script) where
+  fail _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))

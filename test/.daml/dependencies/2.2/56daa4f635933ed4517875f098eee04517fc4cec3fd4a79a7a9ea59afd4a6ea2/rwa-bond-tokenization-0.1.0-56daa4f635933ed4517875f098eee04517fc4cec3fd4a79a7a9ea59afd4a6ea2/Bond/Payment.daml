@@ -1,0 +1,46 @@
+-- | Coupon and redemption obligations created by the bond's lifecycle.
+--
+-- Cash does not move in this package. A `LifecyclePayment` records what the issuer
+-- owes a holder. It can be settled off-ledger, or against a cash token with the
+-- atomic settlement shown in the dvp-settlement project.
+module Bond.Payment where
+
+import Bond.Types
+
+-- | Why a payment is owed.
+data PaymentKind
+  = CouponPayment Date
+    -- ^ The coupon due on that date.
+  | RedemptionPayment
+    -- ^ Repayment of face value at maturity.
+  deriving (Eq, Show)
+
+-- | A cash amount that the issuer owes to `beneficiary`, recorded by the registrar
+-- acting as paying agent.
+template LifecyclePayment
+  with
+    instrumentId : InstrumentId
+    issuer : Party
+    beneficiary : Party
+    kind : PaymentKind
+    currency : Text
+    cashAmount : Decimal
+  where
+    signatory instrumentId.admin
+    observer issuer, beneficiary
+    ensure cashAmount > 0.0
+
+    -- The registrar confirms that the cash was paid and closes the obligation.
+    choice LifecyclePayment_ConfirmPaid : LifecyclePayment_ConfirmPaidResult
+      with
+        paymentReference : Text
+          -- ^ Reference of the cash payment, e.g. a payment system id.
+      controller instrumentId.admin
+      do
+        require "paymentReference is set" (paymentReference /= "")
+        pure LifecyclePayment_ConfirmPaidResult with paymentReference
+
+data LifecyclePayment_ConfirmPaidResult = LifecyclePayment_ConfirmPaidResult
+  with
+    paymentReference : Text
+  deriving (Eq, Show)

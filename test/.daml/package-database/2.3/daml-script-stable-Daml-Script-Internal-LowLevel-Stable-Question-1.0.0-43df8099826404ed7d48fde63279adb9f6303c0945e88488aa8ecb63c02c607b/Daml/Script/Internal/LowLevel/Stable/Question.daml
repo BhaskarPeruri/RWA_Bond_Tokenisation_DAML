@@ -1,0 +1,21 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.LowLevel.Stable.Question (
+        module Daml.Script.Internal.LowLevel.Stable.Question
+    ) where
+import qualified CurrentSdk.DA.Stack.Types
+import qualified CurrentSdk.GHC.Types
+data Question req res a
+  = Question {commandName :: CurrentSdk.GHC.Types.Text,
+              commandVersion :: CurrentSdk.GHC.Types.Int,
+              payload :: req,
+              locations :: ([] (((,) CurrentSdk.GHC.Types.Text) CurrentSdk.DA.Stack.Types.SrcLoc)),
+              continue :: (res -> a)}

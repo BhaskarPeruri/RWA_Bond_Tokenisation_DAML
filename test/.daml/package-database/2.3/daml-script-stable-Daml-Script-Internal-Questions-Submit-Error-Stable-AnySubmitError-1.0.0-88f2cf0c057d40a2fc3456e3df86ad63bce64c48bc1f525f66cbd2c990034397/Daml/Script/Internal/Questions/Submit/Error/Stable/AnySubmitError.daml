@@ -1,0 +1,17 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError (
+        module Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError
+    ) where
+import qualified Pkg_0fdadc4e5dbcc8a1166a1b32852c119cd11af2b60a75d05b2b53a016ae62d87c.Daml.Script.Internal.Questions.Submit.Error.Stable.TaggedRecord
+import qualified CurrentSdk.GHC.Types
+data AnySubmitError
+  = AnySubmitError {unpack :: Pkg_0fdadc4e5dbcc8a1166a1b32852c119cd11af2b60a75d05b2b53a016ae62d87c.Daml.Script.Internal.Questions.Submit.Error.Stable.TaggedRecord.TaggedRecord}

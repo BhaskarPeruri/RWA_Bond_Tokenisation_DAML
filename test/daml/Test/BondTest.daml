@@ -1,0 +1,346 @@
+-- | Tests for issuance, transfers, compliance controls and the bond lifecycle.
+module Test.BondTest where
+
+import DA.Assert ((===))
+import DA.Date (Month(..), date)
+import DA.Optional (fromSome)
+import DA.Time (time)
+import Daml.Script
+
+import Bond.Holding
+import Bond.Instrument
+import Bond.Issuance
+import Bond.Payment
+import Test.BondSetup
+
+-- Transfers
+------------
+
+test_transferAndAccept : Script ()
+test_transferAndAccept = do
+  env <- setup
+  disclosure <- disclosureOf env.registrar env.instrumentCid
+  offered <- submit (actAs env.alice <> discloseMany [disclosure]) $
+    transferCommand env.aliceHoldingCid env.bob 437.5 env.instrumentCid env.aliceAccountCid
+  -- The offered units sit in escrow until Bob accepts.
+  aliceAfterOffer <- balanceOf env.alice
+  aliceAfterOffer === 812.5
+  _ <- submit (actAs env.bob <> discloseMany [disclosure]) $
+    exerciseCmd offered.offerCid BondTransferOffer_Accept with
+      instrumentCid = env.instrumentCid
+      receiverAccountCid = env.bobAccountCid
+  aliceBalance <- balanceOf env.alice
+  bobBalance <- balanceOf env.bob
+  (aliceBalance, bobBalance) === (812.5, 437.5)
+
+test_transferWithoutDisclosureFails : Script ()
+test_transferWithoutDisclosureFails = do
+  env <- setup
+  -- Alice cannot use the instrument unless the registrar discloses it to her.
+  submitMustFail (actAs env.alice) $
+    transferCommand env.aliceHoldingCid env.bob 100.0 env.instrumentCid env.aliceAccountCid
+
+test_rejectAndWithdrawReturnUnits : Script ()
+test_rejectAndWithdrawReturnUnits = do
+  env <- setup
+  disclosure <- disclosureOf env.registrar env.instrumentCid
+  first <- submit (actAs env.alice <> discloseMany [disclosure]) $
+    transferCommand env.aliceHoldingCid env.bob 300.0 env.instrumentCid env.aliceAccountCid
+  _ <- submit (actAs env.bob) $ exerciseCmd first.offerCid BondTransferOffer_Reject
+  second <- submit (actAs env.alice <> discloseMany [disclosure]) $
+    transferCommand (fromSome first.senderChangeCid) env.bob 150.0 env.instrumentCid env.aliceAccountCid
+  _ <- submit (actAs env.alice) $ exerciseCmd second.offerCid BondTransferOffer_Withdraw
+  aliceBalance <- balanceOf env.alice
+  bobBalance <- balanceOf env.bob
+  (aliceBalance, bobBalance) === (1250.0, 0.0)
+
+test_receiverWithoutAccountCannotAccept : Script ()
+test_receiverWithoutAccountCannotAccept = do
+  env <- setup
+  disclosure <- disclosureOf env.registrar env.instrumentCid
+  offered <- submit (actAs env.alice <> discloseMany [disclosure]) $
+    transferCommand env.aliceHoldingCid env.eve 200.0 env.instrumentCid env.aliceAccountCid
+  -- Eve has no account, and she cannot use Bob's.
+  submitMustFail (actAs env.eve <> discloseMany [disclosure]) $
+    exerciseCmd offered.offerCid BondTransferOffer_Accept with
+      instrumentCid = env.instrumentCid
+      receiverAccountCid = env.bobAccountCid
+  _ <- submit (actAs env.alice) $ exerciseCmd offered.offerCid BondTransferOffer_Withdraw
+  aliceBalance <- balanceOf env.alice
+  aliceBalance === 1250.0
+
+test_expiredOfferCannotBeAccepted : Script ()
+test_expiredOfferCannotBeAccepted = do
+  env <- setup
+  disclosure <- disclosureOf env.registrar env.instrumentCid
+  offered <- submit (actAs env.alice <> discloseMany [disclosure]) $
+    transferCommand env.aliceHoldingCid env.bob 250.0 env.instrumentCid env.aliceAccountCid
+  setTime (time (date 2027 Jan 12) 9 0 0)
+  submitMustFail (actAs env.bob <> discloseMany [disclosure]) $
+    exerciseCmd offered.offerCid BondTransferOffer_Accept with
+      instrumentCid = env.instrumentCid
+      receiverAccountCid = env.bobAccountCid
+  _ <- submit (actAs env.alice) $ exerciseCmd offered.offerCid BondTransferOffer_Withdraw
+  aliceBalance <- balanceOf env.alice
+  aliceBalance === 1250.0
+
+test_cannotTransferMoreThanHeld : Script ()
+test_cannotTransferMoreThanHeld = do
+  env <- setup
+  disclosure <- disclosureOf env.registrar env.instrumentCid
+  submitMustFail (actAs env.alice <> discloseMany [disclosure]) $
+    transferCommand env.aliceHoldingCid env.bob 1250.5 env.instrumentCid env.aliceAccountCid
+
+-- Compliance controls
+----------------------
+
+test_frozenAccountCannotReceiveOrSend : Script ()
+test_frozenAccountCannotReceiveOrSend = do
+  env <- setup
+  disclosure <- disclosureOf env.registrar env.instrumentCid
+  offered <- submit (actAs env.alice <> discloseMany [disclosure]) $
+    transferCommand env.aliceHoldingCid env.bob 100.0 env.instrumentCid env.aliceAccountCid
+
+  bobFrozen <- submit (actAs env.registrar) $
+    exerciseCmd env.bobAccountCid InvestorAccount_SetFrozen with
+      newFrozen = True
+      reason = "Sanctions screening hit"
+  submitMustFail (actAs env.bob <> discloseMany [disclosure]) $
+    exerciseCmd offered.offerCid BondTransferOffer_Accept with
+      instrumentCid = env.instrumentCid
+      receiverAccountCid = bobFrozen.accountCid
+
+  aliceFrozen <- submit (actAs env.registrar) $
+    exerciseCmd env.aliceAccountCid InvestorAccount_SetFrozen with
+      newFrozen = True
+      reason = "Court order"
+  submitMustFail (actAs env.alice <> discloseMany [disclosure]) $
+    transferCommand (fromSome offered.senderChangeCid) env.bob 50.0 env.instrumentCid aliceFrozen.accountCid
+
+  -- Once unfrozen, Bob can accept the pending offer.
+  bobUnfrozen <- submit (actAs env.registrar) $
+    exerciseCmd bobFrozen.accountCid InvestorAccount_SetFrozen with
+      newFrozen = False
+      reason = "Screening cleared"
+  _ <- submit (actAs env.bob <> discloseMany [disclosure]) $
+    exerciseCmd offered.offerCid BondTransferOffer_Accept with
+      instrumentCid = env.instrumentCid
+      receiverAccountCid = bobUnfrozen.accountCid
+  bobBalance <- balanceOf env.bob
+  bobBalance === 100.0
+
+test_frozenAccountCannotBeCredited : Script ()
+test_frozenAccountCannotBeCredited = do
+  env <- setup
+  bobFrozen <- submit (actAs env.registrar) $
+    exerciseCmd env.bobAccountCid InvestorAccount_SetFrozen with
+      newFrozen = True
+      reason = "Sanctions screening hit"
+  requestCid <- submit (actAs env.issuer) $ createCmd MintRequest with
+    issuer = env.issuer
+    instrumentId = env.instrumentId
+    beneficiary = env.bob
+    amount = 75.0
+    reference = "ALLOTMENT-BOB"
+  submitMustFail (actAs env.registrar) $
+    exerciseCmd requestCid MintRequest_Approve with
+      instrumentCid = env.instrumentCid
+      beneficiaryAccountCid = bobFrozen.accountCid
+
+test_pausedInstrumentBlocksMintAndTransfer : Script ()
+test_pausedInstrumentBlocksMintAndTransfer = do
+  env <- setup
+  paused <- submit (actAs env.registrar) $
+    exerciseCmd env.instrumentCid BondInstrument_SetPaused with newPaused = True
+  pausedDisclosure <- disclosureOf env.registrar paused.instrumentCid
+
+  submitMustFail (actAs env.alice <> discloseMany [pausedDisclosure]) $
+    transferCommand env.aliceHoldingCid env.bob 100.0 paused.instrumentCid env.aliceAccountCid
+
+  requestCid <- submit (actAs env.issuer) $ createCmd MintRequest with
+    issuer = env.issuer
+    instrumentId = env.instrumentId
+    beneficiary = env.bob
+    amount = 75.0
+    reference = "ALLOTMENT-BOB"
+  submitMustFail (actAs env.registrar) $
+    exerciseCmd requestCid MintRequest_Approve with
+      instrumentCid = paused.instrumentCid
+      beneficiaryAccountCid = env.bobAccountCid
+
+  -- After resuming, both work with the new instrument contract.
+  resumed <- submit (actAs env.registrar) $
+    exerciseCmd paused.instrumentCid BondInstrument_SetPaused with newPaused = False
+  resumedDisclosure <- disclosureOf env.registrar resumed.instrumentCid
+  _ <- submit (actAs env.alice <> discloseMany [resumedDisclosure]) $
+    transferCommand env.aliceHoldingCid env.bob 100.0 resumed.instrumentCid env.aliceAccountCid
+  _ <- submit (actAs env.registrar) $
+    exerciseCmd requestCid MintRequest_Approve with
+      instrumentCid = resumed.instrumentCid
+      beneficiaryAccountCid = env.bobAccountCid
+  bobBalance <- balanceOf env.bob
+  bobBalance === 75.0
+
+-- Authorization
+----------------
+
+test_onlyRegistrarCanCredit : Script ()
+test_onlyRegistrarCanCredit = do
+  env <- setup
+  -- Alice cannot mint units to herself through her own account.
+  submitMustFail (actAs env.alice) $
+    exerciseCmd env.aliceAccountCid InvestorAccount_Credit with
+      instrumentId = env.instrumentId
+      amount = 1000000.0
+      couponsPaidThrough = None
+
+test_holdingsNeedRegistrarAndOwner : Script ()
+test_holdingsNeedRegistrarAndOwner = do
+  env <- setup
+  -- The issuer cannot create units on its own.
+  submitMustFail (actAs env.issuer) $ createCmd BondHolding with
+    instrumentId = env.instrumentId
+    owner = env.alice
+    amount = 500.0
+    couponsPaidThrough = None
+  -- The registrar cannot force units on a party without its consent.
+  submitMustFail (actAs env.registrar) $ createCmd BondHolding with
+    instrumentId = env.instrumentId
+    owner = env.eve
+    amount = 500.0
+    couponsPaidThrough = None
+
+test_strangerCannotMoveHolding : Script ()
+test_strangerCannotMoveHolding = do
+  env <- setup
+  disclosure <- disclosureOf env.registrar env.instrumentCid
+  submitMustFail (actAs env.eve <> discloseMany [disclosure]) $
+    transferCommand env.aliceHoldingCid env.eve 1250.0 env.instrumentCid env.aliceAccountCid
+
+-- Holding management
+---------------------
+
+test_splitAndMerge : Script ()
+test_splitAndMerge = do
+  env <- setup
+  split <- submit (actAs env.alice) $
+    exerciseCmd env.aliceHoldingCid BondHolding_Split with splitAmount = 300.25
+  splitHolding <- queryContractId env.alice split.splitCid
+  remainderHolding <- queryContractId env.alice split.remainderCid
+  (fmap (\holding -> holding.amount) splitHolding, fmap (\holding -> holding.amount) remainderHolding)
+    === (Some 300.25, Some 949.75)
+  merged <- submit (actAs env.alice) $
+    exerciseCmd split.splitCid BondHolding_Merge with otherHoldingCids = [split.remainderCid]
+  mergedHolding <- queryContractId env.alice merged.mergedCid
+  fmap (\holding -> holding.amount) mergedHolding === Some 1250.0
+
+test_cannotMergeWithSelf : Script ()
+test_cannotMergeWithSelf = do
+  env <- setup
+  submitMustFail (actAs env.alice) $
+    exerciseCmd env.aliceHoldingCid BondHolding_Merge with otherHoldingCids = [env.aliceHoldingCid]
+
+-- Lifecycle
+------------
+
+test_couponsAndRedemption : Script ()
+test_couponsAndRedemption = do
+  env <- setup
+  let firstCoupon = date 2027 Jun 30
+  let secondCoupon = date 2027 Dec 31
+
+  -- Too early for the first coupon.
+  submitMustFail (actAs env.registrar) $
+    exerciseCmd env.aliceHoldingCid BondHolding_PayCoupon with
+      instrumentCid = env.instrumentCid
+      couponDate = firstCoupon
+
+  setTime (time (date 2027 Jul 1) 9 0 0)
+  -- Coupons are paid in order.
+  submitMustFail (actAs env.registrar) $
+    exerciseCmd env.aliceHoldingCid BondHolding_PayCoupon with
+      instrumentCid = env.instrumentCid
+      couponDate = secondCoupon
+  first <- submit (actAs env.registrar) $
+    exerciseCmd env.aliceHoldingCid BondHolding_PayCoupon with
+      instrumentCid = env.instrumentCid
+      couponDate = firstCoupon
+  firstPayment <- queryContractId env.alice first.paymentCid
+  fmap (\payment -> (payment.kind, payment.cashAmount)) firstPayment
+    === Some (CouponPayment firstCoupon, 26562.5)
+
+  -- The same coupon cannot be paid twice.
+  submitMustFail (actAs env.registrar) $
+    exerciseCmd first.holdingCid BondHolding_PayCoupon with
+      instrumentCid = env.instrumentCid
+      couponDate = firstCoupon
+
+  setTime (time (date 2028 Jan 3) 9 0 0)
+  -- Redemption needs every coupon to be paid first.
+  submitMustFail (actAs env.registrar) $
+    exerciseCmd first.holdingCid BondHolding_Redeem with instrumentCid = env.instrumentCid
+  second <- submit (actAs env.registrar) $
+    exerciseCmd first.holdingCid BondHolding_PayCoupon with
+      instrumentCid = env.instrumentCid
+      couponDate = secondCoupon
+  redeemed <- submit (actAs env.registrar) $
+    exerciseCmd second.holdingCid BondHolding_Redeem with instrumentCid = env.instrumentCid
+  redemption <- queryContractId env.alice redeemed.paymentCid
+  fmap (\payment -> (payment.kind, payment.cashAmount)) redemption
+    === Some (RedemptionPayment, 1250000.0)
+
+  -- The units are burned, and the registrar closes the obligation once cash is paid.
+  aliceBalance <- balanceOf env.alice
+  aliceBalance === 0.0
+  confirmed <- submit (actAs env.registrar) $
+    exerciseCmd redeemed.paymentCid LifecyclePayment_ConfirmPaid with paymentReference = "FED-20280103-0001"
+  confirmed.paymentReference === "FED-20280103-0001"
+
+test_redemptionBeforeMaturityFails : Script ()
+test_redemptionBeforeMaturityFails = do
+  env <- setup
+  setTime (time (date 2027 Jul 1) 9 0 0)
+  first <- submit (actAs env.registrar) $
+    exerciseCmd env.aliceHoldingCid BondHolding_PayCoupon with
+      instrumentCid = env.instrumentCid
+      couponDate = date 2027 Jun 30
+  submitMustFail (actAs env.registrar) $
+    exerciseCmd first.holdingCid BondHolding_Redeem with instrumentCid = env.instrumentCid
+
+test_couponStatusTravelsWithTransfers : Script ()
+test_couponStatusTravelsWithTransfers = do
+  env <- setup
+  setTime (time (date 2027 Jul 1) 9 0 0)
+  paid <- submit (actAs env.registrar) $
+    exerciseCmd env.aliceHoldingCid BondHolding_PayCoupon with
+      instrumentCid = env.instrumentCid
+      couponDate = date 2027 Jun 30
+  disclosure <- disclosureOf env.registrar env.instrumentCid
+  offered <- submit (actAs env.alice <> discloseMany [disclosure]) $
+    exerciseCmd paid.holdingCid BondHolding_Transfer with
+      receiver = env.bob
+      transferAmount = 400.0
+      executeBefore = time (date 2027 Jul 8) 0 0 0
+      instrumentCid = env.instrumentCid
+      senderAccountCid = env.aliceAccountCid
+  accepted <- submit (actAs env.bob <> discloseMany [disclosure]) $
+    exerciseCmd offered.offerCid BondTransferOffer_Accept with
+      instrumentCid = env.instrumentCid
+      receiverAccountCid = env.bobAccountCid
+  -- Bob bought units whose June coupon Alice already received.
+  submitMustFail (actAs env.registrar) $
+    exerciseCmd accepted.holdingCid BondHolding_PayCoupon with
+      instrumentCid = env.instrumentCid
+      couponDate = date 2027 Jun 30
+
+test_unitsMintedAfterCouponDateSkipThatCoupon : Script ()
+test_unitsMintedAfterCouponDateSkipThatCoupon = do
+  env <- setup
+  setTime (time (date 2027 Jul 15) 9 0 0)
+  bobHoldingCid <- mintTo env.registrar env.issuer env.instrumentId env.instrumentCid env.bob env.bobAccountCid 80.0
+  bobHolding <- queryContractId env.bob bobHoldingCid
+  fmap (\holding -> holding.couponsPaidThrough) bobHolding === Some (Some (date 2027 Jun 30))
+  submitMustFail (actAs env.registrar) $
+    exerciseCmd bobHoldingCid BondHolding_PayCoupon with
+      instrumentCid = env.instrumentCid
+      couponDate = date 2027 Jun 30

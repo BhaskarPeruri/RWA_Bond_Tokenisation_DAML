@@ -1,0 +1,67 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.Util (
+        type Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId(Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId,
+                                                                                                                                                         contractId,
+                                                                                                                                                         templateId),
+        Daml.Script.Internal.Questions.Util.fromAnyContractId
+    ) where
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Fail
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView
+    ()
+import qualified CurrentSdk.DA.Internal.LF
+import qualified CurrentSdk.DA.Internal.Prelude
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Serializable.Instances
+    ()
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+    ()
+import qualified Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId
+import qualified CurrentSdk.Data.String
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes
+import qualified CurrentSdk.GHC.Err
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show
+fromAnyContractId ::
+  (forall t.
+   ((T__DataDependencies__a9ca46069198aa8fef27791c4d8d2054d98f7e64cf03967bb964967be5d6bbc1__Daml_Script_Internal_Questions_Util__1 t) =>
+    (Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId
+     -> (CurrentSdk.DA.Internal.Prelude.Optional (CurrentSdk.DA.Internal.LF.ContractId t)))))
+fromAnyContractId _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.Eq Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+type T__DataDependencies__a9ca46069198aa8fef27791c4d8d2054d98f7e64cf03967bb964967be5d6bbc1__Daml_Script_Internal_Questions_Util__1 t =
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasTemplateTypeRep t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasToAnyTemplate t),
+     (Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions.HasFromAnyTemplate t))

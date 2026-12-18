@@ -1,0 +1,41 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.Crypto (
+        Daml.Script.Internal.Questions.Crypto.Text.secp256k1generatekeypair,
+        Daml.Script.Internal.Questions.Crypto.Text.secp256k1sign,
+        Daml.Script.Internal.Questions.Crypto.Text.secp256k1signWithEcdsaOnly,
+        type Daml.Script.Internal.Questions.Crypto.Text.PrivateKeyHex(),
+        type Daml.Script.Internal.Questions.Crypto.Text.Secp256k1WithEcdsaSign(Daml.Script.Internal.Questions.Crypto.Text.Secp256k1WithEcdsaSign,
+                                                                               message, privateKey),
+        type Daml.Script.Internal.Questions.Crypto.Text.Secp256k1Sign(Daml.Script.Internal.Questions.Crypto.Text.Secp256k1Sign,
+                                                                      message, privateKey),
+        type Daml.Script.Internal.Questions.Crypto.Text.Secp256k1GenerateKeyPair(Daml.Script.Internal.Questions.Crypto.Text.Secp256k1GenerateKeyPair),
+        type Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair.Secp256k1KeyPair(Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair.Secp256k1KeyPair,
+                                                                                                                                                                      privateKey,
+                                                                                                                                                                      publicKey)
+    ) where
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Fail
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Serializable.Instances
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+    ()
+import Daml.Script.Internal.Free ()
+import Daml.Script.Internal.LowLevel ()
+import qualified Daml.Script.Internal.Questions.Crypto.Text
+import Daml.Script.Internal.Questions.Crypto.Text ()
+import qualified Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair

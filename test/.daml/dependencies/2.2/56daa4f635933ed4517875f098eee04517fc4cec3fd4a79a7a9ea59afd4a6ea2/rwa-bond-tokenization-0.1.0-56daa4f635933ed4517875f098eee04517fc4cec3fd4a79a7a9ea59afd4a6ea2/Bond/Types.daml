@@ -1,0 +1,66 @@
+-- | Shared types and helpers for the tokenized bond.
+module Bond.Types where
+
+import DA.List (sort)
+import DA.Set qualified as Set
+import DA.Time (time)
+
+-- | Globally unique identifier of an instrument, in the shape used by CIP-56.
+data InstrumentId = InstrumentId
+  with
+    admin : Party
+      -- ^ The registrar that administers the instrument and co-signs every holding.
+    id : Text
+      -- ^ Identifier chosen by the registrar. MUST be unique per registrar.
+  deriving (Eq, Ord, Show)
+
+-- | Economic terms of a fixed-coupon bullet bond.
+data BondTerms = BondTerms
+  with
+    isin : Text
+    currency : Text
+      -- ^ Currency of coupons and redemption, e.g. "USD". Cash moves off this package.
+    faceValuePerUnit : Decimal
+      -- ^ Cash paid per unit at maturity.
+    couponPerUnit : Decimal
+      -- ^ Cash paid per unit on each coupon date. Zero only for a zero-coupon bond.
+    couponDates : [Date]
+      -- ^ Coupon payment dates. Empty for a zero-coupon bond.
+    maturityDate : Date
+  deriving (Eq, Show)
+
+-- | Checks the invariants that every bond instrument must satisfy.
+validBondTerms : BondTerms -> Bool
+validBondTerms terms =
+  terms.isin /= ""
+    && terms.currency /= ""
+    && terms.faceValuePerUnit > 0.0
+    && terms.couponPerUnit >= 0.0
+    && (terms.couponPerUnit > 0.0 || null terms.couponDates)
+    && all (\couponDate -> couponDate <= terms.maturityDate) terms.couponDates
+    && Set.size (Set.fromList terms.couponDates) == length terms.couponDates
+
+-- | The earliest coupon date after `paidThrough`, or `None` if every coupon is paid.
+nextUnpaidCoupon : BondTerms -> Optional Date -> Optional Date
+nextUnpaidCoupon terms paidThrough =
+  case sort (filter (\couponDate -> Some couponDate > paidThrough) terms.couponDates) of
+    [] -> None
+    couponDate :: _ -> Some couponDate
+
+-- | The latest coupon date that has already fallen due at `now`.
+-- Units minted at `now` are not entitled to these coupons.
+couponsDueBy : BondTerms -> Time -> Optional Date
+couponsDueBy terms now =
+  foldl
+    (\latest couponDate -> if startOfDay couponDate <= now then max latest (Some couponDate) else latest)
+    None
+    terms.couponDates
+
+-- | A payment date becomes due at 00:00 UTC on that date.
+startOfDay : Date -> Time
+startOfDay day = time day 0 0 0
+
+-- | Fails the transaction with a readable message when `condition` is False.
+require : CanAssert m => Text -> Bool -> m ()
+require requirement condition =
+  assertMsg ("Requirement not met: " <> requirement) condition

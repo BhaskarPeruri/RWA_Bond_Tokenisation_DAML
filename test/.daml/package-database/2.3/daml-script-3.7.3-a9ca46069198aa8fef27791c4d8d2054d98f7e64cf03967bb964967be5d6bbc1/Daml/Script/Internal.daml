@@ -1,0 +1,96 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal (
+        type Pkg_f50b98a671f7397b5088032d736ff6ce5ddc0ddf2bef249e733d5deb0d5218f4.Daml.Script.Internal.Questions.Testing.Stable.ErrorMessage.ErrorMessage(Pkg_f50b98a671f7397b5088032d736ff6ce5ddc0ddf2bef249e733d5deb0d5218f4.Daml.Script.Internal.Questions.Testing.Stable.ErrorMessage.ErrorMessage,
+                                                                                                                                                          getErrorMessage),
+        type Pkg_ce3215d99dbf19d08b77a974a25bfe0b4faf2d067f79663ef8020e047fed2899.Daml.Script.Internal.Questions.Testing.Stable.ErrorClassName.ErrorClassName(Pkg_ce3215d99dbf19d08b77a974a25bfe0b4faf2d067f79663ef8020e047fed2899.Daml.Script.Internal.Questions.Testing.Stable.ErrorClassName.ErrorClassName,
+                                                                                                                                                              getErrorClassName),
+        type Pkg_fabb41345af8276b92d9eacaf1d184b55f01ade0fa1bed63150e76030ce9b7d5.Daml.Script.Internal.Questions.Testing.Stable.CommandName.CommandName(Pkg_fabb41345af8276b92d9eacaf1d184b55f01ade0fa1bed63150e76030ce9b7d5.Daml.Script.Internal.Questions.Testing.Stable.CommandName.CommandName,
+                                                                                                                                                        getCommandName),
+        Daml.Script.Internal.Questions.Submit.Error.isNotActive,
+        type Daml.Script.Internal.Questions.Submit.Error.IsDevErrorType(Daml.Script.Internal.Questions.Submit.Error.toAnyDevErrorType,
+                                                                        Daml.Script.Internal.Questions.Submit.Error.fromAnyDevErrorType),
+        type Daml.Script.Internal.Questions.Submit.Error.ChoiceGuardFailedDevError(Daml.Script.Internal.Questions.Submit.Error.ChoiceGuardFailedDevError),
+        type Daml.Script.Internal.Questions.Submit.Error.UnknownNewFeatureDevError(Daml.Script.Internal.Questions.Submit.Error.UnknownNewFeatureDevError),
+        Daml.Script.Internal.Questions.Submit.trySubmitConcurrently,
+        type Daml.Script.Internal.Questions.Submit.Error.Compatibility.DevErrorType(),
+        type Daml.Script.Internal.Questions.Submit.Error.ContractNotFoundAdditionalInfo(),
+        Daml.Script.Internal.Questions.Packages.listAllPackages,
+        Daml.Script.Internal.Questions.Packages.listVettedPackages,
+        Daml.Script.Internal.Questions.Packages.unvetPackagesOnParticipant,
+        Daml.Script.Internal.Questions.Packages.unvetPackages,
+        Daml.Script.Internal.Questions.Packages.vetPackagesOnParticipant,
+        Daml.Script.Internal.Questions.Packages.vetPackages,
+        type Pkg_c97e397ba38a8057fcb068b45efce77875aa1794355b1e04fccec22cace8748a.Daml.Script.Internal.Questions.Packages.Stable.PackageName.PackageName(Pkg_c97e397ba38a8057fcb068b45efce77875aa1794355b1e04fccec22cace8748a.Daml.Script.Internal.Questions.Packages.Stable.PackageName.PackageName,
+                                                                                                                                                         name,
+                                                                                                                                                         version),
+        Daml.Script.Internal.Questions.Testing.liftFailedCommandToFailureStatus,
+        Daml.Script.Internal.Questions.Testing.tryCommands,
+        type Pkg_3d6b1713ff7c8c23e0ef13e972177e3f37b71a57007fb3244a30bf89bff3aa3b.Daml.Script.Internal.Questions.Testing.Stable.FailedCmd.FailedCmd(Pkg_3d6b1713ff7c8c23e0ef13e972177e3f37b71a57007fb3244a30bf89bff3aa3b.Daml.Script.Internal.Questions.Testing.Stable.FailedCmd.FailedCmd,
+                                                                                                                                                    commandName,
+                                                                                                                                                    errorClassName,
+                                                                                                                                                    errorMessage),
+        type Pkg_36234841dc0794ec589f15ced322230b8bd7dba8764f14964d06350301e6a3c1.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyDevErrorType.AnyDevErrorType(Daml.Script.Internal.Questions.Submit.Error.Compatibility.UnknownNewFeature,
+                                                                                                                                                                     Daml.Script.Internal.Questions.Submit.Error.Compatibility.ChoiceGuardFailed),
+        Daml.Script.Internal.Questions.Exceptions.throwAnyException
+    ) where
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Fail
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Fail
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Serializable.Instances
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Map
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Monoid
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.NonEmpty
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Set
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.TextMap
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Time
+    ()
+import Daml.Script.Internal.Free ()
+import Daml.Script.Internal.LowLevel ()
+import Daml.Script.Internal.Questions.Commands ()
+import Daml.Script.Internal.Questions.Crypto.Text ()
+import qualified Daml.Script.Internal.Questions.Exceptions
+import Daml.Script.Internal.Questions.Exceptions ()
+import qualified Daml.Script.Internal.Questions.Packages
+import Daml.Script.Internal.Questions.Packages ()
+import qualified Pkg_c97e397ba38a8057fcb068b45efce77875aa1794355b1e04fccec22cace8748a.Daml.Script.Internal.Questions.Packages.Stable.PackageName
+import Daml.Script.Internal.Questions.PartyManagement ()
+import qualified Daml.Script.Internal.Questions.Submit
+import Daml.Script.Internal.Questions.Submit ()
+import qualified Daml.Script.Internal.Questions.Submit.Error
+import qualified Daml.Script.Internal.Questions.Submit.Error.Compatibility
+import Daml.Script.Internal.Questions.Submit.Error.Compatibility ()
+import qualified Pkg_36234841dc0794ec589f15ced322230b8bd7dba8764f14964d06350301e6a3c1.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyDevErrorType
+import qualified Daml.Script.Internal.Questions.Testing
+import Daml.Script.Internal.Questions.Testing ()
+import qualified Pkg_fabb41345af8276b92d9eacaf1d184b55f01ade0fa1bed63150e76030ce9b7d5.Daml.Script.Internal.Questions.Testing.Stable.CommandName
+import qualified Pkg_ce3215d99dbf19d08b77a974a25bfe0b4faf2d067f79663ef8020e047fed2899.Daml.Script.Internal.Questions.Testing.Stable.ErrorClassName
+import qualified Pkg_f50b98a671f7397b5088032d736ff6ce5ddc0ddf2bef249e733d5deb0d5218f4.Daml.Script.Internal.Questions.Testing.Stable.ErrorMessage
+import qualified Pkg_3d6b1713ff7c8c23e0ef13e972177e3f37b71a57007fb3244a30bf89bff3aa3b.Daml.Script.Internal.Questions.Testing.Stable.FailedCmd
+import Daml.Script.Internal.Questions.Time ()
+import Daml.Script.Internal.Questions.TransactionTree ()
+import Daml.Script.Internal.Questions.UserManagement ()
+import Daml.Script.Internal.Questions.Util ()

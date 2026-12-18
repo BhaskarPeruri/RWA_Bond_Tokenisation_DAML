@@ -1,0 +1,23 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.UserManagement.Stable.UserRight (
+        module Daml.Script.Internal.Questions.UserManagement.Stable.UserRight
+    ) where
+import qualified CurrentSdk.DA.Internal.LF
+import qualified CurrentSdk.GHC.Types
+data UserRight
+  = ParticipantAdmin |
+    CanActAs CurrentSdk.DA.Internal.LF.Party |
+    CanReadAs CurrentSdk.DA.Internal.LF.Party |
+    CanReadAsAnyParty |
+    CanExecuteAs CurrentSdk.DA.Internal.LF.Party |
+    CanExecuteAsAnyParty |
+    CanActAsAnyParty

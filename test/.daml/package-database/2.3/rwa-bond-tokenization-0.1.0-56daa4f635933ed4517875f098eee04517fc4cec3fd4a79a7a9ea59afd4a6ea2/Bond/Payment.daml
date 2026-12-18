@@ -1,0 +1,253 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Bond.Payment (
+        type Bond.Payment.PaymentKind(Bond.Payment.CouponPayment,
+                                      Bond.Payment.RedemptionPayment),
+        type Bond.Payment.LifecyclePayment(Bond.Payment.LifecyclePayment,
+                                           beneficiary, cashAmount, currency, instrumentId, issuer,
+                                           kind),
+        type Bond.Payment.LifecyclePayment_ConfirmPaid(Bond.Payment.LifecyclePayment_ConfirmPaid,
+                                                       paymentReference),
+        type Bond.Payment.LifecyclePayment_ConfirmPaidResult(Bond.Payment.LifecyclePayment_ConfirmPaidResult,
+                                                             paymentReference)
+    ) where
+import qualified Bond.Types
+import qualified Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Desugar
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Exception
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Fail
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Interface.AnyView
+    ()
+import qualified CurrentSdk.DA.Internal.LF
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Prelude
+    ()
+import qualified Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Serializable.Instances
+    ()
+import qualified CurrentSdk.DA.Internal.Template
+import qualified Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Map
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Monoid
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Set
+    ()
+import Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Time
+    ()
+import qualified CurrentSdk.Data.String
+import qualified Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes
+import qualified CurrentSdk.GHC.Err
+import qualified Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show
+import qualified CurrentSdk.GHC.Types
+data LifecyclePayment_ConfirmPaidResult
+  = LifecyclePayment_ConfirmPaidResult {paymentReference :: CurrentSdk.GHC.Types.Text}
+data LifecyclePayment_ConfirmPaid
+  = LifecyclePayment_ConfirmPaid {paymentReference :: CurrentSdk.GHC.Types.Text}
+data CurrentSdk.GHC.Types.DamlTemplate => LifecyclePayment
+  = LifecyclePayment {instrumentId :: Bond.Types.InstrumentId,
+                      issuer :: CurrentSdk.DA.Internal.LF.Party,
+                      beneficiary :: CurrentSdk.DA.Internal.LF.Party,
+                      kind :: Bond.Payment.PaymentKind,
+                      currency :: CurrentSdk.GHC.Types.Text,
+                      cashAmount :: (CurrentSdk.GHC.Types.Numeric 10)}
+data PaymentKind
+  = CouponPayment CurrentSdk.DA.Internal.LF.Date | RedemptionPayment
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Payment.PaymentKind) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Payment.LifecyclePayment_ConfirmPaidResult) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Payment.LifecyclePayment_ConfirmPaid) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Show.Show Bond.Payment.LifecyclePayment) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "paymentReference" Bond.Payment.LifecyclePayment_ConfirmPaid CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "paymentReference" Bond.Payment.LifecyclePayment_ConfirmPaidResult CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "kind" Bond.Payment.LifecyclePayment Bond.Payment.PaymentKind)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "issuer" Bond.Payment.LifecyclePayment CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "instrumentId" Bond.Payment.LifecyclePayment Bond.Types.InstrumentId)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "currency" Bond.Payment.LifecyclePayment CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "cashAmount" Bond.Payment.LifecyclePayment (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.SetField "beneficiary" Bond.Payment.LifecyclePayment CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyTemplate Bond.Payment.LifecyclePayment) where
+  _toAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Payment.LifecyclePayment Bond.Payment.LifecyclePayment_ConfirmPaid Bond.Payment.LifecyclePayment_ConfirmPaidResult) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasToAnyChoice Bond.Payment.LifecyclePayment CurrentSdk.DA.Internal.Template.Archive ()) where
+  _toAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasTemplateTypeRep Bond.Payment.LifecyclePayment) where
+  _templateTypeRep _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasSignatory Bond.Payment.LifecyclePayment) where
+  signatory _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasObserver Bond.Payment.LifecyclePayment) where
+  observer _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Desugar.HasIsInterfaceType Bond.Payment.LifecyclePayment) where
+  _isInterfaceType _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyTemplate Bond.Payment.LifecyclePayment) where
+  _fromAnyTemplate _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Payment.LifecyclePayment Bond.Payment.LifecyclePayment_ConfirmPaid Bond.Payment.LifecyclePayment_ConfirmPaidResult) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFromAnyChoice Bond.Payment.LifecyclePayment CurrentSdk.DA.Internal.Template.Archive ()) where
+  _fromAnyChoice _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasFetch Bond.Payment.LifecyclePayment) where
+  fetch _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Payment.LifecyclePayment Bond.Payment.LifecyclePayment_ConfirmPaid Bond.Payment.LifecyclePayment_ConfirmPaidResult) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasExercise Bond.Payment.LifecyclePayment CurrentSdk.DA.Internal.Template.Archive ()) where
+  exercise _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasEnsure Bond.Payment.LifecyclePayment) where
+  ensure _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasCreate Bond.Payment.LifecyclePayment) where
+  create _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Template.Functions.HasArchive Bond.Payment.LifecyclePayment) where
+  archive _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "paymentReference" Bond.Payment.LifecyclePayment_ConfirmPaid CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "paymentReference" Bond.Payment.LifecyclePayment_ConfirmPaidResult CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "kind" Bond.Payment.LifecyclePayment Bond.Payment.PaymentKind)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "issuer" Bond.Payment.LifecyclePayment CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "instrumentId" Bond.Payment.LifecyclePayment Bond.Types.InstrumentId)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "currency" Bond.Payment.LifecyclePayment CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "cashAmount" Bond.Payment.LifecyclePayment (CurrentSdk.GHC.Types.Numeric 10))
+instance (() =>
+          Pkg_8801f4e389d8ca3188d9fa95adffb4e5f7ce8ea8e491872c9a2722903dc6de08.DA.Internal.Record.GetField "beneficiary" Bond.Payment.LifecyclePayment CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Payment.PaymentKind) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Payment.LifecyclePayment_ConfirmPaidResult) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Payment.LifecyclePayment_ConfirmPaid) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_11978acf1971ebffa32ef626228faaf06526c0693e80117558f2abc795274368.GHC.Classes.Eq Bond.Payment.LifecyclePayment) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))

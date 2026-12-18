@@ -1,0 +1,354 @@
+-- | Investor accounts, bond holdings and two-step transfers.
+--
+-- Holdings follow the CIP-56 model: each `BondHolding` is a UTXO co-signed by the
+-- registrar and the owner, and a balance is the sum of a party's active holdings.
+-- A transfer is a two-step workflow: the sender creates a `BondTransferOffer` that
+-- escrows the units, and the receiver accepts it.
+--
+-- Compliance is enforced by the registrar's contracts:
+--
+-- * Only parties with an approved `InvestorAccount` can receive units (allowlist).
+-- * A frozen account cannot send or receive units (blocklist).
+-- * A paused `BondInstrument` blocks minting, transfers and acceptance.
+module Bond.Holding where
+
+import DA.Assert (assertDeadlineExceeded, assertWithinDeadline)
+import DA.Set qualified as Set
+
+import Bond.Instrument
+import Bond.Payment
+import Bond.Types
+
+-- Investor onboarding
+----------------------
+
+-- | An investor's request to be onboarded by a registrar.
+template InvestorAccountRequest
+  with
+    registrar : Party
+    investor : Party
+  where
+    signatory investor
+    observer registrar
+
+    -- The registrar approves after completing KYC off-ledger.
+    choice InvestorAccountRequest_Approve : InvestorAccountRequest_ApproveResult
+      with
+        kycReference : Text
+          -- ^ Reference to the off-ledger KYC record. Keep personal data off the ledger.
+      controller registrar
+      do
+        require "kycReference is set" (kycReference /= "")
+        accountCid <- create InvestorAccount with
+          registrar
+          investor
+          kycReference
+          frozen = False
+        pure InvestorAccountRequest_ApproveResult with accountCid
+
+    choice InvestorAccountRequest_Reject : InvestorAccountRequest_RejectResult
+      controller registrar
+      do pure InvestorAccountRequest_RejectResult
+
+    choice InvestorAccountRequest_Withdraw : InvestorAccountRequest_WithdrawResult
+      controller investor
+      do pure InvestorAccountRequest_WithdrawResult
+
+data InvestorAccountRequest_ApproveResult = InvestorAccountRequest_ApproveResult
+  with
+    accountCid : ContractId InvestorAccount
+  deriving (Eq, Show)
+
+data InvestorAccountRequest_RejectResult = InvestorAccountRequest_RejectResult {}
+  deriving (Eq, Show)
+
+data InvestorAccountRequest_WithdrawResult = InvestorAccountRequest_WithdrawResult {}
+  deriving (Eq, Show)
+
+-- | An approved investor. Acts as the investor's allowlist entry and as their
+-- standing consent to receive holdings minted by this registrar.
+--
+-- Trust assumption: the registrar MUST keep at most one active account per investor,
+-- so that freezing the account blocks the investor everywhere.
+template InvestorAccount
+  with
+    registrar : Party
+    investor : Party
+    kycReference : Text
+    frozen : Bool
+      -- ^ While True, the investor can neither send nor receive units.
+  where
+    signatory registrar, investor
+
+    -- The registrar freezes or unfreezes the account, e.g. after a sanctions hit.
+    choice InvestorAccount_SetFrozen : InvestorAccount_SetFrozenResult
+      with
+        newFrozen : Bool
+        reason : Text
+      controller registrar
+      do
+        require "the frozen flag changes" (newFrozen /= frozen)
+        require "a reason is given" (reason /= "")
+        accountCid <- create this with frozen = newFrozen
+        pure InvestorAccount_SetFrozenResult with accountCid
+
+    -- The registrar credits new units to the investor. Used by minting.
+    -- The investor's signature on this account authorizes the new holding.
+    nonconsuming choice InvestorAccount_Credit : InvestorAccount_CreditResult
+      with
+        instrumentId : InstrumentId
+        amount : Decimal
+        couponsPaidThrough : Optional Date
+      controller registrar
+      do
+        require "the instrument is administered by this registrar" (instrumentId.admin == registrar)
+        require "the account is not frozen" (not frozen)
+        holdingCid <- create BondHolding with
+          instrumentId
+          owner = investor
+          amount
+          couponsPaidThrough
+        pure InvestorAccount_CreditResult with holdingCid
+
+data InvestorAccount_SetFrozenResult = InvestorAccount_SetFrozenResult
+  with
+    accountCid : ContractId InvestorAccount
+  deriving (Eq, Show)
+
+data InvestorAccount_CreditResult = InvestorAccount_CreditResult
+  with
+    holdingCid : ContractId BondHolding
+  deriving (Eq, Show)
+
+-- | Fetches an account and checks that it is an active account of `investor`
+-- with `registrar`.
+requireActiveAccount : Party -> Party -> ContractId InvestorAccount -> Update ()
+requireActiveAccount registrar investor accountCid = do
+  account <- fetch accountCid
+  require "the account belongs to the investor" (account.investor == investor)
+  require "the account is held with the instrument's registrar" (account.registrar == registrar)
+  require "the account is not frozen" (not account.frozen)
+
+-- Holdings
+-----------
+
+-- | A number of bond units owned by `owner`.
+template BondHolding
+  with
+    instrumentId : InstrumentId
+    owner : Party
+    amount : Decimal
+      -- ^ Number of bond units.
+    couponsPaidThrough : Optional Date
+      -- ^ Latest coupon date already paid on these units; `None` if none was paid.
+      -- Carried through splits, merges and transfers, so that each unit
+      -- receives each coupon at most once.
+  where
+    signatory instrumentId.admin, owner
+    ensure amount > 0.0
+
+    -- The owner splits off `splitAmount` units into a separate holding.
+    choice BondHolding_Split : BondHolding_SplitResult
+      with
+        splitAmount : Decimal
+      controller owner
+      do
+        require "splitAmount is positive" (splitAmount > 0.0)
+        require "splitAmount is less than the holding" (splitAmount < amount)
+        splitCid <- create this with amount = splitAmount
+        remainderCid <- create this with amount = amount - splitAmount
+        pure BondHolding_SplitResult with splitCid; remainderCid
+
+    -- The owner merges other holdings of the same instrument and coupon status into this one.
+    choice BondHolding_Merge : BondHolding_MergeResult
+      with
+        otherHoldingCids : [ContractId BondHolding]
+      controller owner
+      do
+        require "at least one other holding is given" (not (null otherHoldingCids))
+        require "the other holdings are distinct" (Set.size (Set.fromList otherHoldingCids) == length otherHoldingCids)
+        require "this holding is not in the list" (self `notElem` otherHoldingCids)
+        otherAmounts <- forA otherHoldingCids $ \otherCid -> do
+          other <- fetch otherCid
+          require "the other holding has the same owner" (other.owner == owner)
+          require "the other holding has the same instrument" (other.instrumentId == instrumentId)
+          require "the other holding has the same coupon status" (other.couponsPaidThrough == couponsPaidThrough)
+          archive otherCid
+          pure other.amount
+        mergedCid <- create this with amount = amount + sum otherAmounts
+        pure BondHolding_MergeResult with mergedCid
+
+    -- The owner offers `transferAmount` units to `receiver`. The units are escrowed in
+    -- the offer until the receiver accepts, rejects or the sender withdraws.
+    choice BondHolding_Transfer : BondHolding_TransferResult
+      with
+        receiver : Party
+        transferAmount : Decimal
+        executeBefore : Time
+          -- ^ Exclusive deadline for the receiver to accept.
+        instrumentCid : ContractId BondInstrument
+          -- ^ Shared by the registrar through explicit disclosure.
+        senderAccountCid : ContractId InvestorAccount
+      controller owner
+      do
+        require "the receiver is not the sender" (receiver /= owner)
+        require "transferAmount is positive" (transferAmount > 0.0)
+        require "transferAmount does not exceed the holding" (transferAmount <= amount)
+        assertWithinDeadline "executeBefore" executeBefore
+        _ <- fetchActiveInstrument instrumentId instrumentCid
+        requireActiveAccount instrumentId.admin owner senderAccountCid
+        offerCid <- create BondTransferOffer with
+          instrumentId
+          sender = owner
+          receiver
+          amount = transferAmount
+          couponsPaidThrough
+          executeBefore
+        senderChangeCid <-
+          if transferAmount < amount
+            then Some <$> create this with amount = amount - transferAmount
+            else pure None
+        pure BondHolding_TransferResult with offerCid; senderChangeCid
+
+    -- The registrar, as paying agent, pays the next due coupon on this holding.
+    choice BondHolding_PayCoupon : BondHolding_PayCouponResult
+      with
+        instrumentCid : ContractId BondInstrument
+        couponDate : Date
+      controller instrumentId.admin
+      do
+        instrument <- fetchInstrument instrumentId instrumentCid
+        let terms = instrument.terms
+        require "couponDate is the next unpaid coupon" (nextUnpaidCoupon terms couponsPaidThrough == Some couponDate)
+        assertDeadlineExceeded "couponDate" (startOfDay couponDate)
+        holdingCid <- create this with couponsPaidThrough = Some couponDate
+        paymentCid <- create LifecyclePayment with
+          instrumentId
+          issuer = instrument.issuer
+          beneficiary = owner
+          kind = CouponPayment couponDate
+          currency = terms.currency
+          cashAmount = amount * terms.couponPerUnit
+        pure BondHolding_PayCouponResult with holdingCid; paymentCid
+
+    -- The registrar redeems the holding at maturity. The units are burned and the
+    -- face value is recorded as owed to the owner.
+    choice BondHolding_Redeem : BondHolding_RedeemResult
+      with
+        instrumentCid : ContractId BondInstrument
+      controller instrumentId.admin
+      do
+        instrument <- fetchInstrument instrumentId instrumentCid
+        let terms = instrument.terms
+        assertDeadlineExceeded "maturityDate" (startOfDay terms.maturityDate)
+        require "all coupons are paid before redemption" (nextUnpaidCoupon terms couponsPaidThrough == None)
+        paymentCid <- create LifecyclePayment with
+          instrumentId
+          issuer = instrument.issuer
+          beneficiary = owner
+          kind = RedemptionPayment
+          currency = terms.currency
+          cashAmount = amount * terms.faceValuePerUnit
+        pure BondHolding_RedeemResult with paymentCid
+
+data BondHolding_SplitResult = BondHolding_SplitResult
+  with
+    splitCid : ContractId BondHolding
+    remainderCid : ContractId BondHolding
+  deriving (Eq, Show)
+
+data BondHolding_MergeResult = BondHolding_MergeResult
+  with
+    mergedCid : ContractId BondHolding
+  deriving (Eq, Show)
+
+data BondHolding_TransferResult = BondHolding_TransferResult
+  with
+    offerCid : ContractId BondTransferOffer
+    senderChangeCid : Optional (ContractId BondHolding)
+      -- ^ The sender's remaining units; `None` if the whole holding was offered.
+  deriving (Eq, Show)
+
+data BondHolding_PayCouponResult = BondHolding_PayCouponResult
+  with
+    holdingCid : ContractId BondHolding
+    paymentCid : ContractId LifecyclePayment
+  deriving (Eq, Show)
+
+data BondHolding_RedeemResult = BondHolding_RedeemResult
+  with
+    paymentCid : ContractId LifecyclePayment
+  deriving (Eq, Show)
+
+-- Transfers
+------------
+
+-- | Units offered by `sender` to `receiver`, escrowed until the offer is settled.
+-- Plays the role of a CIP-56 `TransferInstruction`.
+template BondTransferOffer
+  with
+    instrumentId : InstrumentId
+    sender : Party
+    receiver : Party
+    amount : Decimal
+    couponsPaidThrough : Optional Date
+    executeBefore : Time
+  where
+    signatory instrumentId.admin, sender
+    observer receiver
+    ensure amount > 0.0 && sender /= receiver
+
+    -- The receiver accepts. Their account and the instrument are checked again here,
+    -- because either may have changed since the offer was made.
+    choice BondTransferOffer_Accept : BondTransferOffer_AcceptResult
+      with
+        instrumentCid : ContractId BondInstrument
+          -- ^ Shared by the registrar through explicit disclosure.
+        receiverAccountCid : ContractId InvestorAccount
+      controller receiver
+      do
+        assertWithinDeadline "executeBefore" executeBefore
+        _ <- fetchActiveInstrument instrumentId instrumentCid
+        requireActiveAccount instrumentId.admin receiver receiverAccountCid
+        holdingCid <- create BondHolding with
+          instrumentId
+          owner = receiver
+          amount
+          couponsPaidThrough
+        pure BondTransferOffer_AcceptResult with holdingCid
+
+    choice BondTransferOffer_Reject : BondTransferOffer_RejectResult
+      controller receiver
+      do
+        senderHoldingCid <- create BondHolding with
+          instrumentId
+          owner = sender
+          amount
+          couponsPaidThrough
+        pure BondTransferOffer_RejectResult with senderHoldingCid
+
+    -- The sender takes the units back, e.g. after the deadline has passed.
+    choice BondTransferOffer_Withdraw : BondTransferOffer_WithdrawResult
+      controller sender
+      do
+        senderHoldingCid <- create BondHolding with
+          instrumentId
+          owner = sender
+          amount
+          couponsPaidThrough
+        pure BondTransferOffer_WithdrawResult with senderHoldingCid
+
+data BondTransferOffer_AcceptResult = BondTransferOffer_AcceptResult
+  with
+    holdingCid : ContractId BondHolding
+  deriving (Eq, Show)
+
+data BondTransferOffer_RejectResult = BondTransferOffer_RejectResult
+  with
+    senderHoldingCid : ContractId BondHolding
+  deriving (Eq, Show)
+
+data BondTransferOffer_WithdrawResult = BondTransferOffer_WithdrawResult
+  with
+    senderHoldingCid : ContractId BondHolding
+  deriving (Eq, Show)

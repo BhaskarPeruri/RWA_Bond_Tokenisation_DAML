@@ -1,0 +1,784 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.Submit.Error.Compatibility (
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.expectedKey,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.dckheContractId,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.DisclosedContractKeyHashingError,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.duplicateContractKey,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.DuplicateContractKey,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.ickContractKey,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.InconsistentContractKey,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.exc,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.UnhandledException,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.userErrorMessage,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.PreparationFailed,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.UserError,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.TemplatePreconditionViolated,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.invalidTemplate,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.CreateEmptyContractKeyMaintainers,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.failedTemplateKey,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.FetchEmptyContractKeyMaintainers,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.actualTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.expectedTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.wtcContractId,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.WronglyTypedContract,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.ExecutionFailed,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.interfaceId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.cdniiTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.cdniiContractId,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractDoesNotImplementInterface,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.requiringInterfaceId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.requiredInterfaceId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.cdniriTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.cdniriContractId,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractDoesNotImplementRequiringInterface,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.NonComparableValues,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.InvalidOutput,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractIdInContractKey,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.globalExistingContractId,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractIdComparability,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.limit,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.ValueNesting,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.localVerdictLockedContracts,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.LocalVerdictLockedContracts,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.localVerdictLockedKeys,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.LocalVerdictLockedKeys,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.ueErrorMessage,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.ChoiceGuardFailed,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.ueErrorType,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.UpgradeError,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.failureStatus,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.FailureStatusError,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.cryptoErrorMessage,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.cryptoErrorType,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.CryptoError,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.externalCallErrorMessage,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.functionId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.extensionId,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.UnknownNewFeature,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.externalCallErrorType,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.ExternalCallError,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.effectfulRollbackErrorMsg,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.EffectfulRollbackError,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.devErrorMessage,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.devErrorType,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.DevError,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.unknownErrorMessage,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.UnknownError,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.truncatedErrorMessage,
+        type Daml.Script.Internal.Questions.Submit.Error.Compatibility.SubmitError(),
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.truncatedErrorType,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.TruncatedError,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.recomputedKeyOpt,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.recomputedNonSignatoryStakeholders,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.recomputedSignatories,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.originalKeyOpt,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.originalNonSignatoryStakeholders,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.originalSignatories,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.dstPackageName,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.srcPackageName,
+        type Daml.Script.Internal.Questions.Submit.Error.Compatibility.UpgradeErrorType(),
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.vfDstTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.vfSrcTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.vfCoid,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.ValidationFailed,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.tfCreateArg,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.tfDstTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.tfSrcTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.mCoid,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.TranslationFailed,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.afCreateArg,
+        type Daml.Script.Internal.Questions.Submit.Error.Compatibility.CryptoErrorType(),
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.afDstTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.afSrcTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.afCoid,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.AuthenticationFailed,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.value,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.MalformedByteEncoding,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.keyValue,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.contractKey,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.templateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.contractId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.createArg,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.MalformedKey,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.dstTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.srcTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.coid,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.additionalDebuggingInfo,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.unknownContractIds,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractNotFound,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.unknownContractId,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.UnsupportedContractId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.cknfContractKey,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractKeyNotFound,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.signatureValue,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.packageName,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.UnresolvedPackageName,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.authorizationErrorMessage,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.AuthorizationError,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.cheErrorMessage,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.cheCreateArg,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.cheDstTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.cheContractId,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractHashingError,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.givenKeyHash,
+        pattern Daml.Script.Internal.Questions.Submit.Error.Compatibility.MalformedSignature,
+        type Daml.Script.Internal.Questions.Submit.Error.Compatibility.ExternalCallErrorType(),
+        type Daml.Script.Internal.Questions.Submit.Error.Compatibility.DevErrorType()
+    ) where
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Fail
+    ()
+import qualified CurrentSdk.DA.Internal.Any
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Fail
+    ()
+import qualified CurrentSdk.DA.Internal.Fail.Types
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView
+    ()
+import qualified CurrentSdk.DA.Internal.LF
+import qualified CurrentSdk.DA.Internal.Prelude
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Serializable.Instances
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Map
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Monoid
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.NonEmpty
+    ()
+import qualified CurrentSdk.DA.NonEmpty.Types
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.TextMap
+    ()
+import Daml.Script.Internal.Free ()
+import Daml.Script.Internal.LowLevel ()
+import Daml.Script.Internal.Questions.Commands ()
+import qualified Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey
+import qualified Daml.Script.Internal.Questions.Submit.Error
+import qualified Pkg_0bdf4bb39bae8d7f3244d973929641f1073ff9ac5e7d5312659f60cd9dbec653.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyCryptoErrorType
+import qualified Pkg_36234841dc0794ec589f15ced322230b8bd7dba8764f14964d06350301e6a3c1.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyDevErrorType
+import qualified Pkg_b9d472332aeb2090ae0c971d48a66c64495e154bed13b1026f54db76f40ced26.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyExternalCallErrorType
+import qualified Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError
+import qualified Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType
+import Daml.Script.Internal.Questions.Util ()
+import qualified Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId
+import qualified CurrentSdk.Data.String
+import qualified CurrentSdk.GHC.Err
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show
+import qualified CurrentSdk.GHC.Types
+type DevErrorType =
+    Pkg_36234841dc0794ec589f15ced322230b8bd7dba8764f14964d06350301e6a3c1.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyDevErrorType.AnyDevErrorType
+type ExternalCallErrorType =
+    Pkg_b9d472332aeb2090ae0c971d48a66c64495e154bed13b1026f54db76f40ced26.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyExternalCallErrorType.AnyExternalCallErrorType
+type CryptoErrorType =
+    Pkg_0bdf4bb39bae8d7f3244d973929641f1073ff9ac5e7d5312659f60cd9dbec653.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyCryptoErrorType.AnyCryptoErrorType
+type UpgradeErrorType =
+    Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType.AnyUpgradeErrorType
+type SubmitError =
+    Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError
+contractKey ::
+  (Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError
+   -> Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey.AnyContractKey)
+contractKey _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+contractId ::
+  (Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError
+   -> Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId)
+contractId _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+templateId ::
+  (Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError
+   -> CurrentSdk.DA.Internal.Any.TemplateTypeRep)
+templateId _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+coid ::
+  (Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType.AnyUpgradeErrorType
+   -> Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId)
+coid _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+createArg ::
+  (Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType.AnyUpgradeErrorType
+   -> CurrentSdk.DA.Internal.Any.AnyTemplate)
+createArg _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+dstTemplateId ::
+  (Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType.AnyUpgradeErrorType
+   -> CurrentSdk.DA.Internal.Any.TemplateTypeRep)
+dstTemplateId _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+srcTemplateId ::
+  (Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType.AnyUpgradeErrorType
+   -> CurrentSdk.DA.Internal.Any.TemplateTypeRep)
+srcTemplateId _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+pattern WronglyTypedContract ::
+          ((Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId
+            -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                    -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))))
+pattern WronglyTypedContract{wtcContractId,
+                             expectedTemplateId,
+                             actualTemplateId} <- ((CurrentSdk.GHC.Err.error
+                                                      (CurrentSdk.Data.String.fromString
+                                                         "patsyn bind")) -> (wtcContractId,
+                                                                             expectedTemplateId,
+                                                                             actualTemplateId)) where
+                                                 WronglyTypedContract _ _ _
+                                                   = (CurrentSdk.GHC.Err.error
+                                                        (CurrentSdk.Data.String.fromString
+                                                           "patsyn bind"))
+pattern ValueNesting ::
+          ((CurrentSdk.GHC.Types.Int
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern ValueNesting{limit} <- ((CurrentSdk.GHC.Err.error
+                                   (CurrentSdk.Data.String.fromString
+                                      "patsyn bind")) -> (limit)) where
+                              ValueNesting _
+                                = (CurrentSdk.GHC.Err.error
+                                     (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern ValidationFailed ::
+          ((Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId
+            -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                    -> (CurrentSdk.GHC.Types.Text
+                        -> (CurrentSdk.GHC.Types.Text
+                            -> (([] CurrentSdk.DA.Internal.LF.Party)
+                                -> (([] CurrentSdk.DA.Internal.LF.Party)
+                                    -> ((CurrentSdk.DA.Internal.Prelude.Optional (((,) Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey.AnyContractKey) ([] CurrentSdk.DA.Internal.LF.Party)))
+                                        -> (([] CurrentSdk.DA.Internal.LF.Party)
+                                            -> (([] CurrentSdk.DA.Internal.LF.Party)
+                                                -> ((CurrentSdk.DA.Internal.Prelude.Optional (((,) Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey.AnyContractKey) ([] CurrentSdk.DA.Internal.LF.Party)))
+                                                    -> Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType.AnyUpgradeErrorType))))))))))))
+pattern ValidationFailed{vfCoid,
+                         vfSrcTemplateId,
+                         vfDstTemplateId,
+                         srcPackageName,
+                         dstPackageName,
+                         originalSignatories,
+                         originalNonSignatoryStakeholders,
+                         originalKeyOpt,
+                         recomputedSignatories,
+                         recomputedNonSignatoryStakeholders,
+                         recomputedKeyOpt} <- ((CurrentSdk.GHC.Err.error
+                                                  (CurrentSdk.Data.String.fromString
+                                                     "patsyn bind")) -> (vfCoid, vfSrcTemplateId,
+                                                                         vfDstTemplateId,
+                                                                         srcPackageName,
+                                                                         dstPackageName,
+                                                                         originalSignatories,
+                                                                         originalNonSignatoryStakeholders,
+                                                                         originalKeyOpt,
+                                                                         recomputedSignatories,
+                                                                         recomputedNonSignatoryStakeholders,
+                                                                         recomputedKeyOpt)) where
+                                             ValidationFailed _ _ _ _ _ _ _ _ _ _ _
+                                               = (CurrentSdk.GHC.Err.error
+                                                    (CurrentSdk.Data.String.fromString
+                                                       "patsyn bind"))
+pattern UserError ::
+          ((CurrentSdk.GHC.Types.Text
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern UserError{userErrorMessage} <- ((CurrentSdk.GHC.Err.error
+                                           (CurrentSdk.Data.String.fromString
+                                              "patsyn bind")) -> (userErrorMessage)) where
+                                      UserError _
+                                        = (CurrentSdk.GHC.Err.error
+                                             (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern UpgradeError ::
+          ((Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType.AnyUpgradeErrorType
+            -> (CurrentSdk.GHC.Types.Text
+                -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError)))
+pattern UpgradeError{ueErrorType,
+                     ueErrorMessage} <- ((CurrentSdk.GHC.Err.error
+                                            (CurrentSdk.Data.String.fromString
+                                               "patsyn bind")) -> (ueErrorType,
+                                                                   ueErrorMessage)) where
+                                       UpgradeError _ _
+                                         = (CurrentSdk.GHC.Err.error
+                                              (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern UnsupportedContractId ::
+          ((CurrentSdk.GHC.Types.Text
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern UnsupportedContractId{unknownContractId} <- ((CurrentSdk.GHC.Err.error
+                                                        (CurrentSdk.Data.String.fromString
+                                                           "patsyn bind")) -> (unknownContractId)) where
+                                                   UnsupportedContractId _
+                                                     = (CurrentSdk.GHC.Err.error
+                                                          (CurrentSdk.Data.String.fromString
+                                                             "patsyn bind"))
+pattern UnresolvedPackageName ::
+          ((CurrentSdk.GHC.Types.Text
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern UnresolvedPackageName{packageName} <- ((CurrentSdk.GHC.Err.error
+                                                  (CurrentSdk.Data.String.fromString
+                                                     "patsyn bind")) -> (packageName)) where
+                                             UnresolvedPackageName _
+                                               = (CurrentSdk.GHC.Err.error
+                                                    (CurrentSdk.Data.String.fromString
+                                                       "patsyn bind"))
+pattern UnknownNewFeature ::
+          (Pkg_36234841dc0794ec589f15ced322230b8bd7dba8764f14964d06350301e6a3c1.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyDevErrorType.AnyDevErrorType)
+pattern UnknownNewFeature <- ((CurrentSdk.GHC.Err.error
+                                 (CurrentSdk.Data.String.fromString "patsyn bind")) -> ()) where
+                            UnknownNewFeature
+                              = (CurrentSdk.GHC.Err.error
+                                   (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern UnknownError ::
+          ((CurrentSdk.GHC.Types.Text
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern UnknownError{unknownErrorMessage} <- ((CurrentSdk.GHC.Err.error
+                                                 (CurrentSdk.Data.String.fromString
+                                                    "patsyn bind")) -> (unknownErrorMessage)) where
+                                            UnknownError _
+                                              = (CurrentSdk.GHC.Err.error
+                                                   (CurrentSdk.Data.String.fromString
+                                                      "patsyn bind"))
+pattern UnhandledException ::
+          (((CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.AnyException)
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern UnhandledException{exc} <- ((CurrentSdk.GHC.Err.error
+                                       (CurrentSdk.Data.String.fromString
+                                          "patsyn bind")) -> (exc)) where
+                                  UnhandledException _
+                                    = (CurrentSdk.GHC.Err.error
+                                         (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern TruncatedError ::
+          ((CurrentSdk.GHC.Types.Text
+            -> (CurrentSdk.GHC.Types.Text
+                -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError)))
+pattern TruncatedError{truncatedErrorType,
+                       truncatedErrorMessage} <- ((CurrentSdk.GHC.Err.error
+                                                     (CurrentSdk.Data.String.fromString
+                                                        "patsyn bind")) -> (truncatedErrorType,
+                                                                            truncatedErrorMessage)) where
+                                                TruncatedError _ _
+                                                  = (CurrentSdk.GHC.Err.error
+                                                       (CurrentSdk.Data.String.fromString
+                                                          "patsyn bind"))
+pattern TranslationFailed ::
+          (((CurrentSdk.DA.Internal.Prelude.Optional Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId)
+            -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                    -> (CurrentSdk.DA.Internal.Any.AnyTemplate
+                        -> Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType.AnyUpgradeErrorType)))))
+pattern TranslationFailed{mCoid,
+                          tfSrcTemplateId,
+                          tfDstTemplateId,
+                          tfCreateArg} <- ((CurrentSdk.GHC.Err.error
+                                              (CurrentSdk.Data.String.fromString
+                                                 "patsyn bind")) -> (mCoid, tfSrcTemplateId,
+                                                                     tfDstTemplateId,
+                                                                     tfCreateArg)) where
+                                         TranslationFailed _ _ _ _
+                                           = (CurrentSdk.GHC.Err.error
+                                                (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern TemplatePreconditionViolated ::
+          (Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError)
+pattern TemplatePreconditionViolated <- ((CurrentSdk.GHC.Err.error
+                                            (CurrentSdk.Data.String.fromString
+                                               "patsyn bind")) -> ()) where
+                                       TemplatePreconditionViolated
+                                         = (CurrentSdk.GHC.Err.error
+                                              (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern PreparationFailed ::
+          (Pkg_b9d472332aeb2090ae0c971d48a66c64495e154bed13b1026f54db76f40ced26.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyExternalCallErrorType.AnyExternalCallErrorType)
+pattern PreparationFailed <- ((CurrentSdk.GHC.Err.error
+                                 (CurrentSdk.Data.String.fromString "patsyn bind")) -> ()) where
+                            PreparationFailed
+                              = (CurrentSdk.GHC.Err.error
+                                   (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern NonComparableValues ::
+          (Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError)
+pattern NonComparableValues <- ((CurrentSdk.GHC.Err.error
+                                   (CurrentSdk.Data.String.fromString "patsyn bind")) -> ()) where
+                              NonComparableValues
+                                = (CurrentSdk.GHC.Err.error
+                                     (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern MalformedSignature ::
+          ((CurrentSdk.GHC.Types.Text
+            -> Pkg_0bdf4bb39bae8d7f3244d973929641f1073ff9ac5e7d5312659f60cd9dbec653.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyCryptoErrorType.AnyCryptoErrorType))
+pattern MalformedSignature{signatureValue} <- ((CurrentSdk.GHC.Err.error
+                                                  (CurrentSdk.Data.String.fromString
+                                                     "patsyn bind")) -> (signatureValue)) where
+                                             MalformedSignature _
+                                               = (CurrentSdk.GHC.Err.error
+                                                    (CurrentSdk.Data.String.fromString
+                                                       "patsyn bind"))
+pattern MalformedKey ::
+          ((CurrentSdk.GHC.Types.Text
+            -> Pkg_0bdf4bb39bae8d7f3244d973929641f1073ff9ac5e7d5312659f60cd9dbec653.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyCryptoErrorType.AnyCryptoErrorType))
+pattern MalformedKey{keyValue} <- ((CurrentSdk.GHC.Err.error
+                                      (CurrentSdk.Data.String.fromString
+                                         "patsyn bind")) -> (keyValue)) where
+                                 MalformedKey _
+                                   = (CurrentSdk.GHC.Err.error
+                                        (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern MalformedByteEncoding ::
+          ((CurrentSdk.GHC.Types.Text
+            -> Pkg_0bdf4bb39bae8d7f3244d973929641f1073ff9ac5e7d5312659f60cd9dbec653.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyCryptoErrorType.AnyCryptoErrorType))
+pattern MalformedByteEncoding{value} <- ((CurrentSdk.GHC.Err.error
+                                            (CurrentSdk.Data.String.fromString
+                                               "patsyn bind")) -> (value)) where
+                                       MalformedByteEncoding _
+                                         = (CurrentSdk.GHC.Err.error
+                                              (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern LocalVerdictLockedKeys ::
+          ((([] Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey.AnyContractKey)
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern LocalVerdictLockedKeys{localVerdictLockedKeys} <- ((CurrentSdk.GHC.Err.error
+                                                              (CurrentSdk.Data.String.fromString
+                                                                 "patsyn bind")) -> (localVerdictLockedKeys)) where
+                                                         LocalVerdictLockedKeys _
+                                                           = (CurrentSdk.GHC.Err.error
+                                                                (CurrentSdk.Data.String.fromString
+                                                                   "patsyn bind"))
+pattern LocalVerdictLockedContracts ::
+          ((([] Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId)
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern LocalVerdictLockedContracts{localVerdictLockedContracts} <- ((CurrentSdk.GHC.Err.error
+                                                                        (CurrentSdk.Data.String.fromString
+                                                                           "patsyn bind")) -> (localVerdictLockedContracts)) where
+                                                                   LocalVerdictLockedContracts _
+                                                                     = (CurrentSdk.GHC.Err.error
+                                                                          (CurrentSdk.Data.String.fromString
+                                                                             "patsyn bind"))
+pattern InvalidOutput ::
+          (Pkg_b9d472332aeb2090ae0c971d48a66c64495e154bed13b1026f54db76f40ced26.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyExternalCallErrorType.AnyExternalCallErrorType)
+pattern InvalidOutput <- ((CurrentSdk.GHC.Err.error
+                             (CurrentSdk.Data.String.fromString "patsyn bind")) -> ()) where
+                        InvalidOutput
+                          = (CurrentSdk.GHC.Err.error
+                               (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern InconsistentContractKey ::
+          ((Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey.AnyContractKey
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern InconsistentContractKey{ickContractKey} <- ((CurrentSdk.GHC.Err.error
+                                                       (CurrentSdk.Data.String.fromString
+                                                          "patsyn bind")) -> (ickContractKey)) where
+                                                  InconsistentContractKey _
+                                                    = (CurrentSdk.GHC.Err.error
+                                                         (CurrentSdk.Data.String.fromString
+                                                            "patsyn bind"))
+pattern FetchEmptyContractKeyMaintainers ::
+          ((Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey.AnyContractKey
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern FetchEmptyContractKeyMaintainers{failedTemplateKey} <- ((CurrentSdk.GHC.Err.error
+                                                                   (CurrentSdk.Data.String.fromString
+                                                                      "patsyn bind")) -> (failedTemplateKey)) where
+                                                              FetchEmptyContractKeyMaintainers _
+                                                                = (CurrentSdk.GHC.Err.error
+                                                                     (CurrentSdk.Data.String.fromString
+                                                                        "patsyn bind"))
+pattern FailureStatusError ::
+          ((CurrentSdk.DA.Internal.Fail.Types.FailureStatus
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern FailureStatusError{failureStatus} <- ((CurrentSdk.GHC.Err.error
+                                                 (CurrentSdk.Data.String.fromString
+                                                    "patsyn bind")) -> (failureStatus)) where
+                                            FailureStatusError _
+                                              = (CurrentSdk.GHC.Err.error
+                                                   (CurrentSdk.Data.String.fromString
+                                                      "patsyn bind"))
+pattern ExternalCallError ::
+          ((Pkg_b9d472332aeb2090ae0c971d48a66c64495e154bed13b1026f54db76f40ced26.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyExternalCallErrorType.AnyExternalCallErrorType
+            -> (CurrentSdk.GHC.Types.Text
+                -> (CurrentSdk.GHC.Types.Text
+                    -> (CurrentSdk.GHC.Types.Text
+                        -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError)))))
+pattern ExternalCallError{externalCallErrorType,
+                          extensionId,
+                          functionId,
+                          externalCallErrorMessage} <- ((CurrentSdk.GHC.Err.error
+                                                           (CurrentSdk.Data.String.fromString
+                                                              "patsyn bind")) -> (externalCallErrorType,
+                                                                                  extensionId,
+                                                                                  functionId,
+                                                                                  externalCallErrorMessage)) where
+                                                      ExternalCallError _ _ _ _
+                                                        = (CurrentSdk.GHC.Err.error
+                                                             (CurrentSdk.Data.String.fromString
+                                                                "patsyn bind"))
+pattern ExecutionFailed ::
+          (Pkg_b9d472332aeb2090ae0c971d48a66c64495e154bed13b1026f54db76f40ced26.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyExternalCallErrorType.AnyExternalCallErrorType)
+pattern ExecutionFailed <- ((CurrentSdk.GHC.Err.error
+                               (CurrentSdk.Data.String.fromString "patsyn bind")) -> ()) where
+                          ExecutionFailed
+                            = (CurrentSdk.GHC.Err.error
+                                 (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern EffectfulRollbackError ::
+          ((CurrentSdk.GHC.Types.Text
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern EffectfulRollbackError{effectfulRollbackErrorMsg} <- ((CurrentSdk.GHC.Err.error
+                                                                 (CurrentSdk.Data.String.fromString
+                                                                    "patsyn bind")) -> (effectfulRollbackErrorMsg)) where
+                                                            EffectfulRollbackError _
+                                                              = (CurrentSdk.GHC.Err.error
+                                                                   (CurrentSdk.Data.String.fromString
+                                                                      "patsyn bind"))
+pattern DuplicateContractKey ::
+          (((CurrentSdk.DA.Internal.Prelude.Optional Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey.AnyContractKey)
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern DuplicateContractKey{duplicateContractKey} <- ((CurrentSdk.GHC.Err.error
+                                                          (CurrentSdk.Data.String.fromString
+                                                             "patsyn bind")) -> (duplicateContractKey)) where
+                                                     DuplicateContractKey _
+                                                       = (CurrentSdk.GHC.Err.error
+                                                            (CurrentSdk.Data.String.fromString
+                                                               "patsyn bind"))
+pattern DisclosedContractKeyHashingError ::
+          ((Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId
+            -> (Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey.AnyContractKey
+                -> (CurrentSdk.GHC.Types.Text
+                    -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))))
+pattern DisclosedContractKeyHashingError{dckheContractId,
+                                         expectedKey,
+                                         givenKeyHash} <- ((CurrentSdk.GHC.Err.error
+                                                              (CurrentSdk.Data.String.fromString
+                                                                 "patsyn bind")) -> (dckheContractId,
+                                                                                     expectedKey,
+                                                                                     givenKeyHash)) where
+                                                         DisclosedContractKeyHashingError _ _ _
+                                                           = (CurrentSdk.GHC.Err.error
+                                                                (CurrentSdk.Data.String.fromString
+                                                                   "patsyn bind"))
+pattern DevError ::
+          ((Pkg_36234841dc0794ec589f15ced322230b8bd7dba8764f14964d06350301e6a3c1.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyDevErrorType.AnyDevErrorType
+            -> (CurrentSdk.GHC.Types.Text
+                -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError)))
+pattern DevError{devErrorType,
+                 devErrorMessage} <- ((CurrentSdk.GHC.Err.error
+                                         (CurrentSdk.Data.String.fromString
+                                            "patsyn bind")) -> (devErrorType,
+                                                                devErrorMessage)) where
+                                    DevError _ _
+                                      = (CurrentSdk.GHC.Err.error
+                                           (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern CryptoError ::
+          ((Pkg_0bdf4bb39bae8d7f3244d973929641f1073ff9ac5e7d5312659f60cd9dbec653.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyCryptoErrorType.AnyCryptoErrorType
+            -> (CurrentSdk.GHC.Types.Text
+                -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError)))
+pattern CryptoError{cryptoErrorType,
+                    cryptoErrorMessage} <- ((CurrentSdk.GHC.Err.error
+                                               (CurrentSdk.Data.String.fromString
+                                                  "patsyn bind")) -> (cryptoErrorType,
+                                                                      cryptoErrorMessage)) where
+                                          CryptoError _ _
+                                            = (CurrentSdk.GHC.Err.error
+                                                 (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern CreateEmptyContractKeyMaintainers ::
+          ((CurrentSdk.DA.Internal.Any.AnyTemplate
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern CreateEmptyContractKeyMaintainers{invalidTemplate} <- ((CurrentSdk.GHC.Err.error
+                                                                  (CurrentSdk.Data.String.fromString
+                                                                     "patsyn bind")) -> (invalidTemplate)) where
+                                                             CreateEmptyContractKeyMaintainers _
+                                                               = (CurrentSdk.GHC.Err.error
+                                                                    (CurrentSdk.Data.String.fromString
+                                                                       "patsyn bind"))
+pattern ContractNotFound ::
+          (((CurrentSdk.DA.NonEmpty.Types.NonEmpty CurrentSdk.GHC.Types.Text)
+            -> ((CurrentSdk.DA.Internal.Prelude.Optional Daml.Script.Internal.Questions.Submit.Error.ContractNotFoundAdditionalInfo)
+                -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError)))
+pattern ContractNotFound{unknownContractIds,
+                         additionalDebuggingInfo} <- ((CurrentSdk.GHC.Err.error
+                                                         (CurrentSdk.Data.String.fromString
+                                                            "patsyn bind")) -> (unknownContractIds,
+                                                                                additionalDebuggingInfo)) where
+                                                    ContractNotFound _ _
+                                                      = (CurrentSdk.GHC.Err.error
+                                                           (CurrentSdk.Data.String.fromString
+                                                              "patsyn bind"))
+pattern ContractKeyNotFound ::
+          ((Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey.AnyContractKey
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern ContractKeyNotFound{cknfContractKey} <- ((CurrentSdk.GHC.Err.error
+                                                    (CurrentSdk.Data.String.fromString
+                                                       "patsyn bind")) -> (cknfContractKey)) where
+                                               ContractKeyNotFound _
+                                                 = (CurrentSdk.GHC.Err.error
+                                                      (CurrentSdk.Data.String.fromString
+                                                         "patsyn bind"))
+pattern ContractIdInContractKey ::
+          (Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError)
+pattern ContractIdInContractKey <- ((CurrentSdk.GHC.Err.error
+                                       (CurrentSdk.Data.String.fromString
+                                          "patsyn bind")) -> ()) where
+                                  ContractIdInContractKey
+                                    = (CurrentSdk.GHC.Err.error
+                                         (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern ContractIdComparability ::
+          ((CurrentSdk.GHC.Types.Text
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern ContractIdComparability{globalExistingContractId} <- ((CurrentSdk.GHC.Err.error
+                                                                 (CurrentSdk.Data.String.fromString
+                                                                    "patsyn bind")) -> (globalExistingContractId)) where
+                                                            ContractIdComparability _
+                                                              = (CurrentSdk.GHC.Err.error
+                                                                   (CurrentSdk.Data.String.fromString
+                                                                      "patsyn bind"))
+pattern ContractHashingError ::
+          ((Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId
+            -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                -> (CurrentSdk.DA.Internal.Any.AnyTemplate
+                    -> (CurrentSdk.GHC.Types.Text
+                        -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError)))))
+pattern ContractHashingError{cheContractId,
+                             cheDstTemplateId,
+                             cheCreateArg,
+                             cheErrorMessage} <- ((CurrentSdk.GHC.Err.error
+                                                     (CurrentSdk.Data.String.fromString
+                                                        "patsyn bind")) -> (cheContractId,
+                                                                            cheDstTemplateId,
+                                                                            cheCreateArg,
+                                                                            cheErrorMessage)) where
+                                                ContractHashingError _ _ _ _
+                                                  = (CurrentSdk.GHC.Err.error
+                                                       (CurrentSdk.Data.String.fromString
+                                                          "patsyn bind"))
+pattern ContractDoesNotImplementRequiringInterface ::
+          ((Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId
+            -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                    -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                        -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError)))))
+pattern ContractDoesNotImplementRequiringInterface{cdniriContractId,
+                                                   cdniriTemplateId,
+                                                   requiredInterfaceId,
+                                                   requiringInterfaceId} <- ((CurrentSdk.GHC.Err.error
+                                                                                (CurrentSdk.Data.String.fromString
+                                                                                   "patsyn bind")) -> (cdniriContractId,
+                                                                                                       cdniriTemplateId,
+                                                                                                       requiredInterfaceId,
+                                                                                                       requiringInterfaceId)) where
+                                                                           ContractDoesNotImplementRequiringInterface
+                                                                             _
+                                                                             _
+                                                                             _
+                                                                             _
+                                                                             = (CurrentSdk.GHC.Err.error
+                                                                                  (CurrentSdk.Data.String.fromString
+                                                                                     "patsyn bind"))
+pattern ContractDoesNotImplementInterface ::
+          ((Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId
+            -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                    -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))))
+pattern ContractDoesNotImplementInterface{cdniiContractId,
+                                          cdniiTemplateId,
+                                          interfaceId} <- ((CurrentSdk.GHC.Err.error
+                                                              (CurrentSdk.Data.String.fromString
+                                                                 "patsyn bind")) -> (cdniiContractId,
+                                                                                     cdniiTemplateId,
+                                                                                     interfaceId)) where
+                                                         ContractDoesNotImplementInterface _ _ _
+                                                           = (CurrentSdk.GHC.Err.error
+                                                                (CurrentSdk.Data.String.fromString
+                                                                   "patsyn bind"))
+pattern ChoiceGuardFailed ::
+          (Pkg_36234841dc0794ec589f15ced322230b8bd7dba8764f14964d06350301e6a3c1.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyDevErrorType.AnyDevErrorType)
+pattern ChoiceGuardFailed <- ((CurrentSdk.GHC.Err.error
+                                 (CurrentSdk.Data.String.fromString "patsyn bind")) -> ()) where
+                            ChoiceGuardFailed
+                              = (CurrentSdk.GHC.Err.error
+                                   (CurrentSdk.Data.String.fromString "patsyn bind"))
+pattern AuthorizationError ::
+          ((CurrentSdk.GHC.Types.Text
+            -> Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError))
+pattern AuthorizationError{authorizationErrorMessage} <- ((CurrentSdk.GHC.Err.error
+                                                             (CurrentSdk.Data.String.fromString
+                                                                "patsyn bind")) -> (authorizationErrorMessage)) where
+                                                        AuthorizationError _
+                                                          = (CurrentSdk.GHC.Err.error
+                                                               (CurrentSdk.Data.String.fromString
+                                                                  "patsyn bind"))
+pattern AuthenticationFailed ::
+          ((Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId
+            -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                -> (CurrentSdk.DA.Internal.Any.TemplateTypeRep
+                    -> (CurrentSdk.DA.Internal.Any.AnyTemplate
+                        -> Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType.AnyUpgradeErrorType)))))
+pattern AuthenticationFailed{afCoid,
+                             afSrcTemplateId,
+                             afDstTemplateId,
+                             afCreateArg} <- ((CurrentSdk.GHC.Err.error
+                                                 (CurrentSdk.Data.String.fromString
+                                                    "patsyn bind")) -> (afCoid, afSrcTemplateId,
+                                                                        afDstTemplateId,
+                                                                        afCreateArg)) where
+                                            AuthenticationFailed _ _ _ _
+                                              = (CurrentSdk.GHC.Err.error
+                                                   (CurrentSdk.Data.String.fromString
+                                                      "patsyn bind"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType.AnyUpgradeErrorType) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_b9d472332aeb2090ae0c971d48a66c64495e154bed13b1026f54db76f40ced26.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyExternalCallErrorType.AnyExternalCallErrorType) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_36234841dc0794ec589f15ced322230b8bd7dba8764f14964d06350301e6a3c1.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyDevErrorType.AnyDevErrorType) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_0bdf4bb39bae8d7f3244d973929641f1073ff9ac5e7d5312659f60cd9dbec653.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyCryptoErrorType.AnyCryptoErrorType) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))

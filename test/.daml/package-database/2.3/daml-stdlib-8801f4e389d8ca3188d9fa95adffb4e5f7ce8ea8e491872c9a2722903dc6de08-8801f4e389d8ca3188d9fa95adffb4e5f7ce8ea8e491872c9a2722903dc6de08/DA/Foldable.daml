@@ -1,0 +1,110 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module DA.Foldable (
+        module DA.Foldable,
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Foldable.Foldable(..)
+    ) where
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Foldable
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Foldable
+    ()
+import DA.Internal.Exception ()
+import DA.Internal.Fail ()
+import DA.Internal.Interface.AnyView ()
+import qualified DA.Internal.Prelude
+import DA.Internal.Prelude ()
+import DA.Internal.Serializable.Instances ()
+import DA.Internal.Template.Functions ()
+import DA.Monoid ()
+import qualified CurrentSdk.Data.String
+import qualified CurrentSdk.GHC.Err
+import qualified CurrentSdk.GHC.Types
+mapA_ ::
+  (forall (t :: (* -> *)).
+   (forall (f :: (* -> *)).
+    (forall a.
+     (forall b.
+      ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Foldable.Foldable t) =>
+       ((DA.Internal.Prelude.Applicative f) =>
+        ((a -> (f b)) -> ((t a) -> (f ())))))))))
+mapA_ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+forA_ ::
+  (forall (t :: (* -> *)).
+   (forall (f :: (* -> *)).
+    (forall a.
+     (forall b.
+      ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Foldable.Foldable t) =>
+       ((DA.Internal.Prelude.Applicative f) =>
+        ((t a) -> ((a -> (f b)) -> (f ())))))))))
+forA_ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+forM_ ::
+  (forall (t :: (* -> *)).
+   (forall (f :: (* -> *)).
+    (forall a.
+     (forall b.
+      ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Foldable.Foldable t) =>
+       ((DA.Internal.Prelude.Applicative f) =>
+        ((t a) -> ((a -> (f b)) -> (f ())))))))))
+forM_ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+sequence_ ::
+  (forall (t :: (* -> *)).
+   (forall (m :: (* -> *)).
+    (forall a.
+     ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Foldable.Foldable t) =>
+      ((DA.Internal.Prelude.Action m) => ((t (m a)) -> (m ())))))))
+sequence_ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+or ::
+  (forall (t :: (* -> *)).
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Foldable.Foldable t) =>
+    ((t CurrentSdk.GHC.Types.Bool) -> CurrentSdk.GHC.Types.Bool)))
+or _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+concat ::
+  (forall (t :: (* -> *)).
+   (forall a.
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Foldable.Foldable t) =>
+     ((t ([] a)) -> ([] a)))))
+concat _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+any ::
+  (forall (t :: (* -> *)).
+   (forall a.
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Foldable.Foldable t) =>
+     ((a -> CurrentSdk.GHC.Types.Bool)
+      -> ((t a) -> CurrentSdk.GHC.Types.Bool)))))
+any _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+and ::
+  (forall (t :: (* -> *)).
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Foldable.Foldable t) =>
+    ((t CurrentSdk.GHC.Types.Bool) -> CurrentSdk.GHC.Types.Bool)))
+and _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+all ::
+  (forall (t :: (* -> *)).
+   (forall a.
+    ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Foldable.Foldable t) =>
+     ((a -> CurrentSdk.GHC.Types.Bool)
+      -> ((t a) -> CurrentSdk.GHC.Types.Bool)))))
+all _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))

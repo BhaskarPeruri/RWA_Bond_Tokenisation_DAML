@@ -1,0 +1,240 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.PartyManagement (
+        type Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName(Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName,
+                                                                                                                                                                        participantName),
+        type Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint.PartyIdHint(Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint.PartyIdHint,
+                                                                                                                                                                partyIdHint),
+        type Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails(Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails,
+                                                                                                                                                                  isLocal,
+                                                                                                                                                                  party),
+        Daml.Script.Internal.Questions.PartyManagement.allocatePartyByHintOn,
+        Daml.Script.Internal.Questions.PartyManagement.allocateReplicatedPartyWithHintOn,
+        Daml.Script.Internal.Questions.PartyManagement.allocateReplicatedPartyOn,
+        Daml.Script.Internal.Questions.PartyManagement.allocatePartyWithHintOn,
+        Daml.Script.Internal.Questions.PartyManagement.allocatePartyOn,
+        Daml.Script.Internal.Questions.PartyManagement.allocatePartyByHint,
+        Daml.Script.Internal.Questions.PartyManagement.allocatePartyWithHint,
+        Daml.Script.Internal.Questions.PartyManagement.allocateParty,
+        Daml.Script.Internal.Questions.PartyManagement.listKnownPartiesOn,
+        Daml.Script.Internal.Questions.PartyManagement.listKnownParties,
+        type Daml.Script.Internal.Questions.PartyManagement.AllocateParty(Daml.Script.Internal.Questions.PartyManagement.AllocateParty,
+                                                                          idHint, participants,
+                                                                          requestedName),
+        type Daml.Script.Internal.Questions.PartyManagement.ListKnownParties(Daml.Script.Internal.Questions.PartyManagement.ListKnownParties,
+                                                                             participant)
+    ) where
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Fail
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView
+    ()
+import qualified CurrentSdk.DA.Internal.LF
+import qualified CurrentSdk.DA.Internal.Prelude
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude
+    ()
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Serializable.Instances
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+    ()
+import Daml.Script.Internal.Free ()
+import qualified Daml.Script.Internal.LowLevel
+import Daml.Script.Internal.LowLevel ()
+import qualified Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script
+import qualified Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName
+import qualified Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails
+import qualified Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint
+import qualified CurrentSdk.Data.String
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes
+import qualified CurrentSdk.GHC.Err
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show
+import qualified CurrentSdk.GHC.Stack.Types
+import qualified CurrentSdk.GHC.Types
+data ListKnownParties
+  = ListKnownParties {participant :: (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text)}
+data AllocateParty
+  = AllocateParty {requestedName :: CurrentSdk.GHC.Types.Text,
+                   idHint :: CurrentSdk.GHC.Types.Text,
+                   participants :: ([] CurrentSdk.GHC.Types.Text)}
+listKnownParties ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails)))
+listKnownParties
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+listKnownPartiesOn ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+    -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script ([] Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails))))
+listKnownPartiesOn _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+allocateParty ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (CurrentSdk.GHC.Types.Text
+    -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script CurrentSdk.DA.Internal.LF.Party)))
+allocateParty _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+allocatePartyByHint ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint.PartyIdHint
+    -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script CurrentSdk.DA.Internal.LF.Party)))
+allocatePartyByHint _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+allocatePartyByHintOn ::
+  (Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint.PartyIdHint
+   -> (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+       -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script CurrentSdk.DA.Internal.LF.Party)))
+allocatePartyByHintOn _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+allocatePartyWithHint ::
+  ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.IP "callStack" CurrentSdk.GHC.Stack.Types.CallStack) =>
+   (CurrentSdk.GHC.Types.Text
+    -> (Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint.PartyIdHint
+        -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script CurrentSdk.DA.Internal.LF.Party))))
+allocatePartyWithHint _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+allocateReplicatedPartyWithHintOn ::
+  (CurrentSdk.GHC.Types.Text
+   -> (Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint.PartyIdHint
+       -> (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+           -> (([] Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName)
+               -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script CurrentSdk.DA.Internal.LF.Party)))))
+allocateReplicatedPartyWithHintOn _ _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+allocatePartyWithHintOn ::
+  (CurrentSdk.GHC.Types.Text
+   -> (Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint.PartyIdHint
+       -> (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+           -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script CurrentSdk.DA.Internal.LF.Party))))
+allocatePartyWithHintOn _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+allocatePartyOn ::
+  (CurrentSdk.GHC.Types.Text
+   -> (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+       -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script CurrentSdk.DA.Internal.LF.Party)))
+allocatePartyOn _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+allocateReplicatedPartyOn ::
+  (CurrentSdk.GHC.Types.Text
+   -> (Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName
+       -> (([] Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName)
+           -> (Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script CurrentSdk.DA.Internal.LF.Party))))
+allocateReplicatedPartyOn _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+{-# DEPRECATED allocatePartyWithHint "Daml 3.3 compatibility helper, use 'allocatePartyByHint' instead of 'allocatePartyWithHint'" #-}
+{-# DEPRECATED allocatePartyWithHintOn "Daml 3.3 compatibility helper, use 'allocatePartyByHintOn' instead of 'allocatePartyWithHintOn'" #-}
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails) where
+  showsPrec _ _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  show _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  showList _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "requestedName" Daml.Script.Internal.Questions.PartyManagement.AllocateParty CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "partyIdHint" Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint.PartyIdHint CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "party" Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "participants" Daml.Script.Internal.Questions.PartyManagement.AllocateParty ([] CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "participantName" Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "participant" Daml.Script.Internal.Questions.PartyManagement.ListKnownParties (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "isLocal" Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails CurrentSdk.GHC.Types.Bool)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.SetField "idHint" Daml.Script.Internal.Questions.PartyManagement.AllocateParty CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.Ord Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails) where
+  compare _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (<=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (>) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (>=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  max _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  min _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.PartyManagement.ListKnownParties ([] Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails)) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Daml.Script.Internal.LowLevel.IsQuestion Daml.Script.Internal.Questions.PartyManagement.AllocateParty CurrentSdk.DA.Internal.LF.Party) where
+  command
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  version
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  makeQuestion _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "requestedName" Daml.Script.Internal.Questions.PartyManagement.AllocateParty CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "partyIdHint" Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint.PartyIdHint CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "party" Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails CurrentSdk.DA.Internal.LF.Party)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "participants" Daml.Script.Internal.Questions.PartyManagement.AllocateParty ([] CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "participantName" Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "participant" Daml.Script.Internal.Questions.PartyManagement.ListKnownParties (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.GHC.Types.Text))
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "isLocal" Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails CurrentSdk.GHC.Types.Bool)
+instance (() =>
+          Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Record.GetField "idHint" Daml.Script.Internal.Questions.PartyManagement.AllocateParty CurrentSdk.GHC.Types.Text)
+instance (() =>
+          Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Classes.Eq Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails) where
+  (==) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))
+  (/=) _ _
+    = (CurrentSdk.GHC.Err.error
+         (CurrentSdk.Data.String.fromString "data-dependency stub"))

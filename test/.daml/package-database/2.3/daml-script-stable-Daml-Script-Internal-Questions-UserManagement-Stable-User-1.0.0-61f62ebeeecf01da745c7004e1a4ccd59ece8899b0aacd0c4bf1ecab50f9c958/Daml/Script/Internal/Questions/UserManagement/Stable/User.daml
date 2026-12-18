@@ -1,0 +1,20 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.UserManagement.Stable.User (
+        module Daml.Script.Internal.Questions.UserManagement.Stable.User
+    ) where
+import qualified CurrentSdk.DA.Internal.LF
+import qualified CurrentSdk.DA.Internal.Prelude
+import qualified Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId
+import qualified CurrentSdk.GHC.Types
+data User
+  = User {userId :: Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId,
+          primaryParty :: (CurrentSdk.DA.Internal.Prelude.Optional CurrentSdk.DA.Internal.LF.Party)}

@@ -1,0 +1,470 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script (
+        type Daml.Script.Internal.Questions.Submit.Error.ExecutionFailedExternalCallError(Daml.Script.Internal.Questions.Submit.Error.ExecutionFailedExternalCallError),
+        type Daml.Script.Internal.Questions.Submit.Error.InvalidOutputExternalCallError(Daml.Script.Internal.Questions.Submit.Error.InvalidOutputExternalCallError),
+        type Daml.Script.Internal.Questions.Submit.Error.ContractNotFoundSubmitError(Daml.Script.Internal.Questions.Submit.Error.ContractNotFoundSubmitError,
+                                                                                     additionalDebuggingInfo,
+                                                                                     unknownContractIds),
+        type Daml.Script.Internal.Questions.Submit.Error.UnsupportedContractIdSubmitError(Daml.Script.Internal.Questions.Submit.Error.UnsupportedContractIdSubmitError,
+                                                                                          unknownContractId),
+        type Daml.Script.Internal.Questions.Submit.Error.ContractKeyNotFoundSubmitError(Daml.Script.Internal.Questions.Submit.Error.ContractKeyNotFoundSubmitError,
+                                                                                        contractKey),
+        type Daml.Script.Internal.Questions.Submit.Error.UnresolvedPackageNameSubmitError(Daml.Script.Internal.Questions.Submit.Error.UnresolvedPackageNameSubmitError,
+                                                                                          packageName),
+        type Daml.Script.Internal.Questions.Submit.Error.AuthorizationErrorSubmitError(Daml.Script.Internal.Questions.Submit.Error.AuthorizationErrorSubmitError,
+                                                                                       authorizationErrorMessage),
+        type Daml.Script.Internal.Questions.Submit.Error.ContractHashingErrorSubmitError(Daml.Script.Internal.Questions.Submit.Error.ContractHashingErrorSubmitError,
+                                                                                         contractId,
+                                                                                         createArg,
+                                                                                         dstTemplateId,
+                                                                                         errorMessage),
+        type Daml.Script.Internal.Questions.Submit.Error.DisclosedContractKeyHashingErrorSubmitError(Daml.Script.Internal.Questions.Submit.Error.DisclosedContractKeyHashingErrorSubmitError,
+                                                                                                     contractId,
+                                                                                                     expectedKey,
+                                                                                                     givenKeyHash),
+        type Daml.Script.Internal.Questions.Submit.Error.DuplicateContractKeySubmitError(Daml.Script.Internal.Questions.Submit.Error.DuplicateContractKeySubmitError,
+                                                                                         duplicateContractKey),
+        Daml.Script.Internal.Questions.TransactionTree.fromTree,
+        type Daml.Script.Internal.Questions.Submit.Error.InconsistentContractKeySubmitError(Daml.Script.Internal.Questions.Submit.Error.InconsistentContractKeySubmitError,
+                                                                                            contractKey),
+        type Daml.Script.Internal.Questions.Submit.Error.UnhandledExceptionSubmitError(Daml.Script.Internal.Questions.Submit.Error.UnhandledExceptionSubmitError,
+                                                                                       exc),
+        type Daml.Script.Internal.Questions.Submit.Error.UserErrorSubmitError(Daml.Script.Internal.Questions.Submit.Error.UserErrorSubmitError,
+                                                                              userErrorMessage),
+        type Daml.Script.Internal.Questions.Submit.Error.TemplatePreconditionViolatedSubmitError(Daml.Script.Internal.Questions.Submit.Error.TemplatePreconditionViolatedSubmitError),
+        type Daml.Script.Internal.Questions.Submit.Error.CreateEmptyContractKeyMaintainersSubmitError(Daml.Script.Internal.Questions.Submit.Error.CreateEmptyContractKeyMaintainersSubmitError,
+                                                                                                      invalidTemplate),
+        type Daml.Script.Internal.Questions.Submit.Error.FetchEmptyContractKeyMaintainersSubmitError(Daml.Script.Internal.Questions.Submit.Error.FetchEmptyContractKeyMaintainersSubmitError,
+                                                                                                     failedTemplateKey),
+        type Daml.Script.Internal.Questions.Submit.Error.WronglyTypedContractSubmitError(Daml.Script.Internal.Questions.Submit.Error.WronglyTypedContractSubmitError,
+                                                                                         actualTemplateId,
+                                                                                         contractId,
+                                                                                         expectedTemplateId),
+        type Daml.Script.Internal.Questions.Submit.Error.ContractDoesNotImplementInterfaceSubmitError(Daml.Script.Internal.Questions.Submit.Error.ContractDoesNotImplementInterfaceSubmitError,
+                                                                                                      contractId,
+                                                                                                      interfaceId,
+                                                                                                      templateId),
+        type Daml.Script.Internal.Questions.Submit.Error.ContractDoesNotImplementRequiringInterfaceSubmitError(Daml.Script.Internal.Questions.Submit.Error.ContractDoesNotImplementRequiringInterfaceSubmitError,
+                                                                                                               contractId,
+                                                                                                               requiredInterfaceId,
+                                                                                                               requiringInterfaceId,
+                                                                                                               templateId),
+        type Daml.Script.Internal.Questions.Submit.Error.NonComparableValuesSubmitError(Daml.Script.Internal.Questions.Submit.Error.NonComparableValuesSubmitError),
+        type Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex.TreeIndex(),
+        type Daml.Script.Internal.Questions.Submit.Error.ContractIdInContractKeySubmitError(Daml.Script.Internal.Questions.Submit.Error.ContractIdInContractKeySubmitError),
+        type Daml.Script.Internal.Questions.Submit.Error.ContractIdComparabilitySubmitError(Daml.Script.Internal.Questions.Submit.Error.ContractIdComparabilitySubmitError,
+                                                                                            globalExistingContractId),
+        type Daml.Script.Internal.Questions.Submit.Error.ValueNestingSubmitError(Daml.Script.Internal.Questions.Submit.Error.ValueNestingSubmitError,
+                                                                                 limit),
+        type Daml.Script.Internal.Questions.Submit.Error.LocalVerdictLockedContractsSubmitError(Daml.Script.Internal.Questions.Submit.Error.LocalVerdictLockedContractsSubmitError,
+                                                                                                localVerdictLockedContracts),
+        type Daml.Script.Internal.Questions.Submit.Error.LocalVerdictLockedKeysSubmitError(Daml.Script.Internal.Questions.Submit.Error.LocalVerdictLockedKeysSubmitError,
+                                                                                           localVerdictLockedKeys),
+        type Daml.Script.Internal.Questions.Submit.Error.UpgradeErrorSubmitError(Daml.Script.Internal.Questions.Submit.Error.UpgradeErrorSubmitError,
+                                                                                 errorMessage,
+                                                                                 errorType),
+        type Daml.Script.Internal.Questions.Submit.Error.FailureStatusErrorSubmitError(Daml.Script.Internal.Questions.Submit.Error.FailureStatusErrorSubmitError,
+                                                                                       failureStatus),
+        type Daml.Script.Internal.Questions.Submit.Error.CryptoErrorSubmitError(Daml.Script.Internal.Questions.Submit.Error.CryptoErrorSubmitError,
+                                                                                cryptoErrorMessage,
+                                                                                cryptoErrorType),
+        type Daml.Script.Internal.Questions.Submit.Error.ExternalCallErrorSubmitError(Daml.Script.Internal.Questions.Submit.Error.ExternalCallErrorSubmitError,
+                                                                                      extensionId,
+                                                                                      externalCallErrorMessage,
+                                                                                      externalCallErrorType,
+                                                                                      functionId),
+        type Daml.Script.Internal.Questions.Submit.Error.EffectfulRollbackErrorSubmitError(Daml.Script.Internal.Questions.Submit.Error.EffectfulRollbackErrorSubmitError,
+                                                                                           effectfulRollbackErrorMsg),
+        type Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised(Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.Exercised,
+                                                                                                                                                            argument,
+                                                                                                                                                            childEvents,
+                                                                                                                                                            choice,
+                                                                                                                                                            contractId),
+        type Daml.Script.Internal.Questions.Submit.Error.DevErrorSubmitError(Daml.Script.Internal.Questions.Submit.Error.DevErrorSubmitError,
+                                                                             devErrorMessage,
+                                                                             devErrorType),
+        type Daml.Script.Internal.Questions.Submit.Error.UnknownErrorSubmitError(Daml.Script.Internal.Questions.Submit.Error.UnknownErrorSubmitError,
+                                                                                 unknownErrorMessage),
+        type Daml.Script.Internal.Questions.Submit.Error.TruncatedErrorSubmitError(Daml.Script.Internal.Questions.Submit.Error.TruncatedErrorSubmitError,
+                                                                                   truncatedErrorMessage,
+                                                                                   truncatedErrorType),
+        type Daml.Script.Internal.Questions.Submit.Error.ContractNotFoundAdditionalInfo(),
+        type Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType.AnyUpgradeErrorType(Daml.Script.Internal.Questions.Submit.Error.Compatibility.AuthenticationFailed,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.afCoid,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.afSrcTemplateId,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.afDstTemplateId,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.afCreateArg,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.TranslationFailed,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.mCoid,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.tfSrcTemplateId,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.tfDstTemplateId,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.tfCreateArg,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.ValidationFailed,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.vfCoid,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.vfSrcTemplateId,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.vfDstTemplateId,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.srcPackageName,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.dstPackageName,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.originalSignatories,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.originalNonSignatoryStakeholders,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.originalKeyOpt,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.recomputedSignatories,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.recomputedNonSignatoryStakeholders,
+                                                                                                                                                                             Daml.Script.Internal.Questions.Submit.Error.Compatibility.recomputedKeyOpt),
+        type Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError.AnySubmitError(Daml.Script.Internal.Questions.Submit.Error.Compatibility.TruncatedError,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.truncatedErrorType,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.truncatedErrorMessage,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.UnknownError,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.unknownErrorMessage,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.DevError,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.devErrorType,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.devErrorMessage,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.EffectfulRollbackError,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.effectfulRollbackErrorMsg,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.ExternalCallError,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.externalCallErrorType,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.extensionId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.functionId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.externalCallErrorMessage,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.CryptoError,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.cryptoErrorType,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.cryptoErrorMessage,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.FailureStatusError,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.failureStatus,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.UpgradeError,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.ueErrorType,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.ueErrorMessage,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.LocalVerdictLockedKeys,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.localVerdictLockedKeys,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.LocalVerdictLockedContracts,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.localVerdictLockedContracts,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.ValueNesting,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.limit,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractIdComparability,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.globalExistingContractId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractIdInContractKey,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.NonComparableValues,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractDoesNotImplementRequiringInterface,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.cdniriContractId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.cdniriTemplateId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.requiredInterfaceId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.requiringInterfaceId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractDoesNotImplementInterface,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.cdniiContractId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.cdniiTemplateId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.interfaceId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.WronglyTypedContract,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.wtcContractId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.expectedTemplateId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.actualTemplateId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.FetchEmptyContractKeyMaintainers,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.failedTemplateKey,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.CreateEmptyContractKeyMaintainers,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.invalidTemplate,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.TemplatePreconditionViolated,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.UserError,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.userErrorMessage,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.UnhandledException,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.exc,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.InconsistentContractKey,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.ickContractKey,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.DuplicateContractKey,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.duplicateContractKey,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.DisclosedContractKeyHashingError,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.dckheContractId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.expectedKey,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.givenKeyHash,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractHashingError,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.cheContractId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.cheDstTemplateId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.cheCreateArg,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.cheErrorMessage,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.AuthorizationError,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.authorizationErrorMessage,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.UnresolvedPackageName,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.packageName,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractKeyNotFound,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.cknfContractKey,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.UnsupportedContractId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.unknownContractId,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.ContractNotFound,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.unknownContractIds,
+                                                                                                                                                                   Daml.Script.Internal.Questions.Submit.Error.Compatibility.additionalDebuggingInfo),
+        type Pkg_b9d472332aeb2090ae0c971d48a66c64495e154bed13b1026f54db76f40ced26.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyExternalCallErrorType.AnyExternalCallErrorType(Daml.Script.Internal.Questions.Submit.Error.Compatibility.InvalidOutput,
+                                                                                                                                                                                       Daml.Script.Internal.Questions.Submit.Error.Compatibility.ExecutionFailed,
+                                                                                                                                                                                       Daml.Script.Internal.Questions.Submit.Error.Compatibility.PreparationFailed),
+        type Pkg_36234841dc0794ec589f15ced322230b8bd7dba8764f14964d06350301e6a3c1.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyDevErrorType.AnyDevErrorType(Daml.Script.Internal.Questions.Submit.Error.Compatibility.UnknownNewFeature,
+                                                                                                                                                                     Daml.Script.Internal.Questions.Submit.Error.Compatibility.ChoiceGuardFailed),
+        type Pkg_0bdf4bb39bae8d7f3244d973929641f1073ff9ac5e7d5312659f60cd9dbec653.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyCryptoErrorType.AnyCryptoErrorType(Daml.Script.Internal.Questions.Submit.Error.Compatibility.MalformedSignature,
+                                                                                                                                                                           Daml.Script.Internal.Questions.Submit.Error.Compatibility.signatureValue,
+                                                                                                                                                                           Daml.Script.Internal.Questions.Submit.Error.Compatibility.MalformedKey,
+                                                                                                                                                                           Daml.Script.Internal.Questions.Submit.Error.Compatibility.keyValue,
+                                                                                                                                                                           Daml.Script.Internal.Questions.Submit.Error.Compatibility.MalformedByteEncoding,
+                                                                                                                                                                           Daml.Script.Internal.Questions.Submit.Error.Compatibility.value),
+        Daml.Script.Internal.Questions.Query.queryAllByKey,
+        type Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.TreeEvent(Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.CreatedEvent,
+                                                                                                                                                            Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent.ExercisedEvent),
+        Daml.Script.Internal.Questions.Query.queryNByKey,
+        Daml.Script.Internal.Questions.Query.queryContractKey,
+        Daml.Script.Internal.Questions.Query.queryByKey,
+        Daml.Script.Internal.Questions.Query.queryInterfaceContractId,
+        Daml.Script.Internal.Questions.Query.queryInterface,
+        Daml.Script.Internal.Questions.Query.queryDisclosure,
+        Daml.Script.Internal.Questions.Query.queryContractId,
+        Daml.Script.Internal.Questions.Query.queryFilter,
+        Daml.Script.Internal.Questions.Query.query,
+        Daml.Script.Internal.Questions.Time.passTime,
+        type Pkg_18acba1437fd85295a684d0b198a788532b6e7949e9bdf26b846c7b8bf3df0f3.Daml.Script.Internal.Questions.TransactionTree.Stable.TransactionTree.TransactionTree(Pkg_18acba1437fd85295a684d0b198a788532b6e7949e9bdf26b846c7b8bf3df0f3.Daml.Script.Internal.Questions.TransactionTree.Stable.TransactionTree.TransactionTree,
+                                                                                                                                                                        rootEvents),
+        Daml.Script.Internal.Questions.Time.sleep,
+        Daml.Script.Internal.Questions.Time.setTime,
+        Daml.Script.Internal.Questions.PartyManagement.listKnownPartiesOn,
+        Daml.Script.Internal.Questions.PartyManagement.listKnownParties,
+        Daml.Script.Internal.Questions.PartyManagement.allocatePartyByHintOn,
+        Daml.Script.Internal.Questions.PartyManagement.allocatePartyWithHintOn,
+        Daml.Script.Internal.Questions.PartyManagement.allocatePartyOn,
+        Daml.Script.Internal.Questions.PartyManagement.allocatePartyByHint,
+        Daml.Script.Internal.Questions.PartyManagement.allocatePartyWithHint,
+        Daml.Script.Internal.Questions.PartyManagement.allocateParty,
+        type Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created.Created(Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created.Created,
+                                                                                                                                                        argument,
+                                                                                                                                                        contractId),
+        type Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName(Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName.ParticipantName,
+                                                                                                                                                                        participantName),
+        type Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint.PartyIdHint(Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint.PartyIdHint,
+                                                                                                                                                                partyIdHint),
+        type Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails(Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails.PartyDetails,
+                                                                                                                                                                  isLocal,
+                                                                                                                                                                  party),
+        Daml.Script.Internal.Questions.Exceptions.tryFailureStatus,
+        Daml.Script.Internal.Questions.Exceptions.tryToEither,
+        Daml.Script.Internal.Questions.Crypto.Text.secp256k1generatekeypair,
+        Daml.Script.Internal.Questions.Crypto.Text.secp256k1sign,
+        Daml.Script.Internal.Questions.Crypto.Text.secp256k1signWithEcdsaOnly,
+        type Daml.Script.Internal.Questions.Crypto.Text.PrivateKeyHex(),
+        type Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair.Secp256k1KeyPair(),
+        Daml.Script.Internal.LowLevel.script,
+        Daml.Script.Internal.Questions.Commands.archiveCmd,
+        Daml.Script.Internal.Questions.Commands.createAndExerciseExactCmd,
+        Daml.Script.Internal.Questions.Commands.createAndExerciseWithCidExactCmd,
+        Daml.Script.Internal.Questions.Commands.exerciseByKeyExactCmd,
+        Daml.Script.Internal.Questions.Commands.exerciseExactCmd,
+        Daml.Script.Internal.Questions.Commands.createExactCmd,
+        Daml.Script.Internal.Questions.Commands.createAndExerciseCmd,
+        Daml.Script.Internal.Questions.Commands.createAndExerciseWithCidCmd,
+        Daml.Script.Internal.Questions.Commands.exerciseByKeyCmd,
+        Daml.Script.Internal.Questions.Commands.exerciseCmd,
+        type Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script.Script(),
+        Daml.Script.Internal.Questions.Commands.createCmd,
+        Daml.Script.Internal.Questions.Commands.fromAnyContractKey,
+        Daml.Script.Internal.Questions.UserManagement.submitUserOn,
+        Daml.Script.Internal.Questions.UserManagement.submitUser,
+        Daml.Script.Internal.Questions.Commands.toAnyContractKey,
+        Daml.Script.Internal.Questions.UserManagement.listUserRightsOn,
+        Daml.Script.Internal.Questions.UserManagement.listUserRights,
+        Daml.Script.Internal.Questions.UserManagement.deleteUserOn,
+        Daml.Script.Internal.Questions.UserManagement.deleteUser,
+        Daml.Script.Internal.Questions.UserManagement.revokeUserRightsOn,
+        Daml.Script.Internal.Questions.UserManagement.revokeUserRights,
+        Daml.Script.Internal.Questions.UserManagement.grantUserRightsOn,
+        Daml.Script.Internal.Questions.UserManagement.grantUserRights,
+        Daml.Script.Internal.Questions.UserManagement.listAllUsersOn,
+        Daml.Script.Internal.Questions.UserManagement.listAllUsers,
+        type Pkg_d1955aa2040f800b7636cf78153d3a1e633469982f9bc3d51dd9640963f9c5b0.Daml.Script.Internal.Questions.Commands.Stable.Disclosure.Disclosure(),
+        Daml.Script.Internal.Questions.UserManagement.getUserOn,
+        Daml.Script.Internal.Questions.UserManagement.getUser,
+        Daml.Script.Internal.Questions.UserManagement.createUserOn,
+        Daml.Script.Internal.Questions.UserManagement.createUser,
+        Daml.Script.Internal.Questions.UserManagement.validateUserId,
+        Daml.Script.Internal.Questions.UserManagement.userIdToText,
+        type Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.UserRight(Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.CanActAs,
+                                                                                                                                                           Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.CanActAsAnyParty,
+                                                                                                                                                           Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.CanExecuteAs,
+                                                                                                                                                           Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.CanExecuteAsAnyParty,
+                                                                                                                                                           Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.CanReadAs,
+                                                                                                                                                           Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.CanReadAsAnyParty,
+                                                                                                                                                           Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight.ParticipantAdmin),
+        type Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound(Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound.UserNotFound,
+                                                                                                                                                                 userId),
+        type Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User(Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User.User,
+                                                                                                                                                 primaryParty,
+                                                                                                                                                 userId),
+        type Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId.UserId(),
+        type Pkg_24dd4459a1e45b7951a16bf5b8df1c4440ecf7c93e4778e67dfc8b62c3bcf6e6.Daml.Script.Internal.Questions.Commands.Stable.Commands.Commands(),
+        type Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists(Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists.UserAlreadyExists,
+                                                                                                                                                                           userId),
+        type Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId(Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId.InvalidUserId,
+                                                                                                                                                                   m),
+        Daml.Script.Internal.Questions.Submit.submitWithDisclosuresMustFail,
+        Daml.Script.Internal.Questions.Submit.submitWithDisclosures,
+        Daml.Script.Internal.Questions.Submit.trySubmitMulti,
+        Daml.Script.Internal.Questions.Submit.submitTreeMulti,
+        Daml.Script.Internal.Questions.Submit.submitMultiMustFail,
+        Daml.Script.Internal.Questions.Submit.submitMulti,
+        Daml.Script.Internal.Questions.Submit.submitMustFailWithOptions,
+        Daml.Script.Internal.Questions.Submit.submitMustFail,
+        type Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey.AnyContractKey(),
+        Daml.Script.Internal.Questions.Submit.trySubmitTree,
+        Daml.Script.Internal.Questions.Submit.trySubmit,
+        Daml.Script.Internal.Questions.Submit.submitTree,
+        Daml.Script.Internal.Questions.Submit.submitWithOptions,
+        Daml.Script.Internal.Questions.Submit.submit,
+        Daml.Script.Internal.Questions.Submit.submitWithError,
+        Daml.Script.Internal.Questions.Submit.trySubmitResultAndTree,
+        Daml.Script.Internal.Questions.Submit.submitResultAndTree,
+        Daml.Script.Internal.Questions.Submit.concurrently,
+        Daml.Script.Internal.Questions.Submit.prefetchKeys,
+        Daml.Script.Internal.Questions.TransactionTree.exercisedN,
+        Daml.Script.Internal.Questions.Submit.packagePreference,
+        Daml.Script.Internal.Questions.Submit.disclose,
+        Daml.Script.Internal.Questions.Submit.discloseMany,
+        Daml.Script.Internal.Questions.Submit.readAs,
+        Daml.Script.Internal.Questions.Submit.actAs,
+        type Pkg_2d56d3eab32a68d16cc474ebb9732da28a8534bad55b3ae84c7e0c00ffe4f2a3.Daml.Script.Internal.Questions.Submit.Stable.PackageId.PackageId(Pkg_2d56d3eab32a68d16cc474ebb9732da28a8534bad55b3ae84c7e0c00ffe4f2a3.Daml.Script.Internal.Questions.Submit.Stable.PackageId.PackageId,
+                                                                                                                                                   unpack),
+        type Pkg_7b50d0443e3afbfcbc4ad69943c6abffed0e42596197162a0590470ae7481af4.Daml.Script.Internal.Questions.Submit.Stable.SubmitOptions.SubmitOptions(Pkg_7b50d0443e3afbfcbc4ad69943c6abffed0e42596197162a0590470ae7481af4.Daml.Script.Internal.Questions.Submit.Stable.SubmitOptions.SubmitOptions),
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.contractKey,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.templateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.contractId,
+        Daml.Script.Internal.Questions.TransactionTree.exercised,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.createArg,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.dstTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.srcTemplateId,
+        Daml.Script.Internal.Questions.Submit.Error.Compatibility.coid,
+        type Daml.Script.Internal.Questions.Submit.Error.Compatibility.SubmitError(),
+        type Daml.Script.Internal.Questions.Submit.Error.Compatibility.UpgradeErrorType(),
+        type Daml.Script.Internal.Questions.Submit.Error.Compatibility.CryptoErrorType(),
+        type Daml.Script.Internal.Questions.Submit.Error.Compatibility.ExternalCallErrorType(),
+        type Daml.Script.Internal.Questions.Submit.Error.Compatibility.DevErrorType(),
+        type Daml.Script.Internal.Questions.Submit.Error.IsSubmitError(Daml.Script.Internal.Questions.Submit.Error.toAnySubmitError,
+                                                                       Daml.Script.Internal.Questions.Submit.Error.fromAnySubmitError),
+        Daml.Script.Internal.Questions.TransactionTree.createdN,
+        type Daml.Script.Internal.Questions.Submit.Error.IsUpgradeErrorType(Daml.Script.Internal.Questions.Submit.Error.toAnyUpgradeErrorType,
+                                                                            Daml.Script.Internal.Questions.Submit.Error.fromAnyUpgradeErrorType),
+        type Daml.Script.Internal.Questions.Submit.Error.ValidationFailedUpgradeError(Daml.Script.Internal.Questions.Submit.Error.ValidationFailedUpgradeError,
+                                                                                      coid,
+                                                                                      dstPackageName,
+                                                                                      dstTemplateId,
+                                                                                      originalKeyOpt,
+                                                                                      originalNonSignatoryStakeholders,
+                                                                                      originalSignatories,
+                                                                                      recomputedKeyOpt,
+                                                                                      recomputedNonSignatoryStakeholders,
+                                                                                      recomputedSignatories,
+                                                                                      srcPackageName,
+                                                                                      srcTemplateId),
+        type Daml.Script.Internal.Questions.Submit.Error.TranslationFailedUpgradeError(Daml.Script.Internal.Questions.Submit.Error.TranslationFailedUpgradeError,
+                                                                                       createArg,
+                                                                                       dstTemplateId,
+                                                                                       mCoid,
+                                                                                       srcTemplateId),
+        type Daml.Script.Internal.Questions.Submit.Error.AuthenticationFailedUpgradeError(Daml.Script.Internal.Questions.Submit.Error.AuthenticationFailedUpgradeError,
+                                                                                          coid,
+                                                                                          createArg,
+                                                                                          dstTemplateId,
+                                                                                          srcTemplateId),
+        type Daml.Script.Internal.Questions.Submit.Error.IsCryptoErrorType(Daml.Script.Internal.Questions.Submit.Error.toAnyCryptoErrorType,
+                                                                           Daml.Script.Internal.Questions.Submit.Error.fromAnyCryptoErrorType),
+        type Daml.Script.Internal.Questions.Submit.Error.MalformedByteEncodingCryptoError(Daml.Script.Internal.Questions.Submit.Error.MalformedByteEncodingCryptoError,
+                                                                                          value),
+        type Daml.Script.Internal.Questions.Submit.Error.MalformedKeyCryptoError(Daml.Script.Internal.Questions.Submit.Error.MalformedKeyCryptoError,
+                                                                                 keyValue),
+        type Daml.Script.Internal.Questions.Submit.Error.MalformedSignatureCryptoError(Daml.Script.Internal.Questions.Submit.Error.MalformedSignatureCryptoError,
+                                                                                       signatureValue),
+        type Daml.Script.Internal.Questions.Submit.Error.IsExternalCallErrorType(Daml.Script.Internal.Questions.Submit.Error.toAnyExternalCallErrorType,
+                                                                                 Daml.Script.Internal.Questions.Submit.Error.fromAnyExternalCallErrorType),
+        type Daml.Script.Internal.Questions.Submit.Error.PreparationFailedExternalCallError(Daml.Script.Internal.Questions.Submit.Error.PreparationFailedExternalCallError),
+        Daml.Script.Internal.Questions.TransactionTree.created,
+        Daml.Script.Internal.Questions.Util.fromAnyContractId,
+        type Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId.AnyContractId(),
+        type Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.LF.HasTime(Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.LF.getTime)
+    ) where
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Fail
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Exception
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Fail
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Interface.AnyView
+    ()
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.LF
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Prelude
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Serializable.Instances
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Template.Functions
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Map
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Monoid
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.NonEmpty
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Set
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.TextMap
+    ()
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Time
+    ()
+import Daml.Script.Internal.Free ()
+import qualified Daml.Script.Internal.LowLevel
+import Daml.Script.Internal.LowLevel ()
+import qualified Pkg_5635fe1fbaa59776d5f41b50ad4d4d7e5e9802e05671d3f8261d8dc987a130c0.Daml.Script.Internal.LowLevel.Stable.Script
+import qualified Daml.Script.Internal.Questions.Commands
+import Daml.Script.Internal.Questions.Commands ()
+import qualified Pkg_b6a16d1742d14231813321a50eaf5c5e47cedf6b48499ef27f9f236ee9879aa9.Daml.Script.Internal.Questions.Commands.Stable.AnyContractKey
+import qualified Pkg_24dd4459a1e45b7951a16bf5b8df1c4440ecf7c93e4778e67dfc8b62c3bcf6e6.Daml.Script.Internal.Questions.Commands.Stable.Commands
+import qualified Pkg_d1955aa2040f800b7636cf78153d3a1e633469982f9bc3d51dd9640963f9c5b0.Daml.Script.Internal.Questions.Commands.Stable.Disclosure
+import qualified Daml.Script.Internal.Questions.Crypto.Text
+import Daml.Script.Internal.Questions.Crypto.Text ()
+import qualified Pkg_c034602812fd52c2faa4de82152d9774a7a7cc75512382cf12ba655313620630.Daml.Script.Internal.Questions.Crypto.Text.Stable.Secp256k1KeyPair
+import qualified Daml.Script.Internal.Questions.Exceptions
+import Daml.Script.Internal.Questions.Exceptions ()
+import Daml.Script.Internal.Questions.Packages ()
+import qualified Daml.Script.Internal.Questions.PartyManagement
+import Daml.Script.Internal.Questions.PartyManagement ()
+import qualified Pkg_edf30735d9fa4b255734cae4a06d4912cde8112fa33b904f66c4cefde25e5a0c.Daml.Script.Internal.Questions.PartyManagement.Stable.ParticipantName
+import qualified Pkg_a8e4ecacfc5b224c602a1c1f56e67e25cb6bc9944f5e307bbf0bd7cc6501188b.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyDetails
+import qualified Pkg_992933192e957ed7ee1c4693ea778aaaf1cc53a6c031e347fcb0dd88b07dc9a2.Daml.Script.Internal.Questions.PartyManagement.Stable.PartyIdHint
+import qualified Daml.Script.Internal.Questions.Query
+import qualified Daml.Script.Internal.Questions.Submit
+import Daml.Script.Internal.Questions.Submit ()
+import qualified Daml.Script.Internal.Questions.Submit.Error
+import qualified Daml.Script.Internal.Questions.Submit.Error.Compatibility
+import Daml.Script.Internal.Questions.Submit.Error.Compatibility ()
+import qualified Pkg_0bdf4bb39bae8d7f3244d973929641f1073ff9ac5e7d5312659f60cd9dbec653.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyCryptoErrorType
+import qualified Pkg_36234841dc0794ec589f15ced322230b8bd7dba8764f14964d06350301e6a3c1.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyDevErrorType
+import qualified Pkg_b9d472332aeb2090ae0c971d48a66c64495e154bed13b1026f54db76f40ced26.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyExternalCallErrorType
+import qualified Pkg_88f2cf0c057d40a2fc3456e3df86ad63bce64c48bc1f525f66cbd2c990034397.Daml.Script.Internal.Questions.Submit.Error.Stable.AnySubmitError
+import qualified Pkg_300a46ad2a94528a09f35165bd4582b29553cff694a3e89554f134623d917fa2.Daml.Script.Internal.Questions.Submit.Error.Stable.AnyUpgradeErrorType
+import qualified Pkg_2d56d3eab32a68d16cc474ebb9732da28a8534bad55b3ae84c7e0c00ffe4f2a3.Daml.Script.Internal.Questions.Submit.Stable.PackageId
+import qualified Pkg_7b50d0443e3afbfcbc4ad69943c6abffed0e42596197162a0590470ae7481af4.Daml.Script.Internal.Questions.Submit.Stable.SubmitOptions
+import Daml.Script.Internal.Questions.Testing ()
+import qualified Daml.Script.Internal.Questions.Time
+import Daml.Script.Internal.Questions.Time ()
+import qualified Daml.Script.Internal.Questions.TransactionTree
+import Daml.Script.Internal.Questions.TransactionTree ()
+import qualified Pkg_9a49968598c703e0355bbbf20c86d801c852b17fcb94a3af167df9854173438c.Daml.Script.Internal.Questions.TransactionTree.Stable.Created
+import qualified Pkg_18acba1437fd85295a684d0b198a788532b6e7949e9bdf26b846c7b8bf3df0f3.Daml.Script.Internal.Questions.TransactionTree.Stable.TransactionTree
+import qualified Pkg_ae38fa5378fe76932ac10f6f32e3ac046b67f465d789b02dd38691c841f7ce41.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeEvent
+import qualified Pkg_a9c06a71135d45036bbd699677c8ed5bca958f4fc39f4981f37dfe46d138d46b.Daml.Script.Internal.Questions.TransactionTree.Stable.TreeIndex
+import qualified Daml.Script.Internal.Questions.UserManagement
+import Daml.Script.Internal.Questions.UserManagement ()
+import qualified Pkg_98ef0d142598f91ea01551530020ca39d05cbebaed84d1bfc3a59560c80aab0d.Daml.Script.Internal.Questions.UserManagement.Stable.InvalidUserId
+import qualified Pkg_61f62ebeeecf01da745c7004e1a4ccd59ece8899b0aacd0c4bf1ecab50f9c958.Daml.Script.Internal.Questions.UserManagement.Stable.User
+import qualified Pkg_1c9d5ab20d631f24f85f56a0445a94258d4704772509b089fbcf8ce3b05470ab.Daml.Script.Internal.Questions.UserManagement.Stable.UserAlreadyExists
+import qualified Pkg_7a11a175b35a4160a190820d638b54e4de20310e73ffd6a2068ec98ffa77edae.Daml.Script.Internal.Questions.UserManagement.Stable.UserId
+import qualified Pkg_afc9a2b6f3c9b349a2853f7f794f7442c98de4ac1cea0b658c243e20708e199b.Daml.Script.Internal.Questions.UserManagement.Stable.UserNotFound
+import qualified Pkg_868c4b41803780c7bcf6118952caea68f281331f9e1ec2a066194e5a26caa9f3.Daml.Script.Internal.Questions.UserManagement.Stable.UserRight
+import qualified Daml.Script.Internal.Questions.Util
+import Daml.Script.Internal.Questions.Util ()
+import qualified Pkg_2f0b01e9dfdf840eae94abae12e3877766d83157c652806086f9292a3c09e8b7.Daml.Script.Internal.Questions.Util.Stable.AnyContractId

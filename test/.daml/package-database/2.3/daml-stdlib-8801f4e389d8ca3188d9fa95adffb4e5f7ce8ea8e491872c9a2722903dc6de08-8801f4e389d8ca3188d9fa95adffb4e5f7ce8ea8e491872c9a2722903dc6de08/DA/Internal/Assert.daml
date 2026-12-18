@@ -1,0 +1,57 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module DA.Internal.Assert (
+        module DA.Internal.Assert,
+        Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Assert.CanAssert(..),
+        type CurrentSdk.DA.Exception.AssertionFailed.AssertionFailed(CurrentSdk.DA.Exception.AssertionFailed.AssertionFailed)
+    ) where
+import qualified CurrentSdk.DA.Exception.AssertionFailed
+import qualified Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Assert
+import Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Assert
+    ()
+import DA.Internal.Exception ()
+import qualified CurrentSdk.DA.Internal.LF
+import qualified DA.Internal.LF
+import DA.Internal.Prelude ()
+import qualified CurrentSdk.Data.String
+import qualified CurrentSdk.GHC.Err
+import qualified CurrentSdk.GHC.Types
+assertAfter ::
+  (forall (m :: (* -> *)).
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Assert.CanAssert m) =>
+    ((DA.Internal.LF.HasTime m) =>
+     (CurrentSdk.DA.Internal.LF.Time -> (m ())))))
+assertAfter _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+assertBefore ::
+  (forall (m :: (* -> *)).
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Assert.CanAssert m) =>
+    ((DA.Internal.LF.HasTime m) =>
+     (CurrentSdk.DA.Internal.LF.Time -> (m ())))))
+assertBefore _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+assertMsg ::
+  (forall (m :: (* -> *)).
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Assert.CanAssert m) =>
+    (CurrentSdk.GHC.Types.Text
+     -> (CurrentSdk.GHC.Types.Bool -> (m ())))))
+assertMsg _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+assert ::
+  (forall (m :: (* -> *)).
+   ((Pkg_dcdd7130f0b2c3ecd482e2a1118d3ad3e0d2be315ba23c8061e0c821cb2a8033.DA.Internal.Assert.CanAssert m) =>
+    (CurrentSdk.GHC.Types.Bool -> (m ()))))
+assert _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))

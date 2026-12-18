@@ -1,0 +1,21 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module Daml.Script.Internal.Questions.Testing.Stable.FailedCmd (
+        module Daml.Script.Internal.Questions.Testing.Stable.FailedCmd
+    ) where
+import qualified Pkg_fabb41345af8276b92d9eacaf1d184b55f01ade0fa1bed63150e76030ce9b7d5.Daml.Script.Internal.Questions.Testing.Stable.CommandName
+import qualified Pkg_ce3215d99dbf19d08b77a974a25bfe0b4faf2d067f79663ef8020e047fed2899.Daml.Script.Internal.Questions.Testing.Stable.ErrorClassName
+import qualified Pkg_f50b98a671f7397b5088032d736ff6ce5ddc0ddf2bef249e733d5deb0d5218f4.Daml.Script.Internal.Questions.Testing.Stable.ErrorMessage
+import qualified CurrentSdk.GHC.Types
+data FailedCmd
+  = FailedCmd {commandName :: Pkg_fabb41345af8276b92d9eacaf1d184b55f01ade0fa1bed63150e76030ce9b7d5.Daml.Script.Internal.Questions.Testing.Stable.CommandName.CommandName,
+               errorClassName :: Pkg_ce3215d99dbf19d08b77a974a25bfe0b4faf2d067f79663ef8020e047fed2899.Daml.Script.Internal.Questions.Testing.Stable.ErrorClassName.ErrorClassName,
+               errorMessage :: Pkg_f50b98a671f7397b5088032d736ff6ce5ddc0ddf2bef249e733d5deb0d5218f4.Daml.Script.Internal.Questions.Testing.Stable.ErrorMessage.ErrorMessage}

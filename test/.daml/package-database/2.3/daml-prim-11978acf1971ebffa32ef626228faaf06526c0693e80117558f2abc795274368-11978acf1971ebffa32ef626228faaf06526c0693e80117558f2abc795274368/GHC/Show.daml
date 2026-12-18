@@ -1,0 +1,68 @@
+{-# LANGUAGE NoDamlSyntax #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE NoOverloadedStrings #-}
+{-# LANGUAGE TypeOperators #-}
+{-# LANGUAGE UndecidableInstances #-}
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE DatatypeContexts #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# OPTIONS_GHC -Wno-unused-imports -Wno-missing-methods -Wno-deprecations -Wno-x-crypto -Wno-x-exceptions #-}
+module GHC.Show (
+        module GHC.Show,
+        Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show(..)
+    ) where
+import qualified CurrentSdk.Data.String
+import qualified CurrentSdk.GHC.Err
+import qualified Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show
+import Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show
+    ()
+import qualified CurrentSdk.GHC.Types
+type ShowS =
+    (CurrentSdk.GHC.Types.Text -> CurrentSdk.GHC.Types.Text)
+shows ::
+  (forall a.
+   ((Pkg_c83d32184fae5c5f81be2790dd0fe76c34f1cf76ab76df3c1b7d06965b610a5a.GHC.Show.Show a) =>
+    (a -> (CurrentSdk.GHC.Types.Text -> CurrentSdk.GHC.Types.Text))))
+shows _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+showl ::
+  (forall a.
+   ((a -> (CurrentSdk.GHC.Types.Text -> CurrentSdk.GHC.Types.Text))
+    -> (([] a)
+        -> (CurrentSdk.GHC.Types.Text -> CurrentSdk.GHC.Types.Text))))
+showl _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+showString ::
+  (CurrentSdk.GHC.Types.Text
+   -> (CurrentSdk.GHC.Types.Text -> CurrentSdk.GHC.Types.Text))
+showString _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+showSpace ::
+  (CurrentSdk.GHC.Types.Text -> CurrentSdk.GHC.Types.Text)
+showSpace _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+showParen ::
+  (CurrentSdk.GHC.Types.Bool
+   -> ((CurrentSdk.GHC.Types.Text -> CurrentSdk.GHC.Types.Text)
+       -> (CurrentSdk.GHC.Types.Text -> CurrentSdk.GHC.Types.Text)))
+showParen _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+showList__ ::
+  (forall a.
+   ((a -> (CurrentSdk.GHC.Types.Text -> CurrentSdk.GHC.Types.Text))
+    -> (([] a)
+        -> (CurrentSdk.GHC.Types.Text -> CurrentSdk.GHC.Types.Text))))
+showList__ _ _ _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
+showCommaSpace ::
+  (CurrentSdk.GHC.Types.Text -> CurrentSdk.GHC.Types.Text)
+showCommaSpace _
+  = (CurrentSdk.GHC.Err.error
+       (CurrentSdk.Data.String.fromString "data-dependency stub"))
